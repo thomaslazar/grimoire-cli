@@ -59,9 +59,10 @@ public static class SystemsCommand
         var parentIdOption = new Option<string?>("--parent-id") { Description = "List only the children of this container" };
         var includeChildrenOption = new Option<bool>("--include-children") { Description = "Include container children (hidden by default)" };
         var gameTypeOption = OptionHelpers.Choice("--game-type", "Only role-playing (books/) or only wargame (armory/) systems; default both", GameTypes);
+        var descriptionCharsOption = new Option<int?>("--description-chars") { Description = "Cut each description to N chars; 0 omits them" };
         var command = new Command("list", "List all game systems")
         {
-            gameTypeOption, sortOption, descOption, genreOption, familyOption,
+            gameTypeOption, descriptionCharsOption, sortOption, descOption, genreOption, familyOption,
             parentOption, editionOption, licenseOption, explicitOption,
             parentIdOption, includeChildrenOption
         };
@@ -102,7 +103,8 @@ public static class SystemsCommand
                 parseResult.GetValue(explicitOption),
                 parseResult.GetValue(parentIdOption),
                 parseResult.GetValue(includeChildrenOption),
-                parseResult.GetValue(gameTypeOption));
+                parseResult.GetValue(gameTypeOption),
+                parseResult.GetValue(descriptionCharsOption));
             ConsoleOutput.WriteRawJson(result);
             return 0;
         });
