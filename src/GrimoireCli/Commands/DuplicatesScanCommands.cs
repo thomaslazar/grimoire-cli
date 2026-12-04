@@ -166,7 +166,7 @@ public static class DuplicatesScanCommands
         };
         command.AddRoleRequired("admin");
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
-            "At least two --member-ids. Reversible with undismiss.");
+            "Two to 500 --member-ids. Reversible with undismiss.");
         command.AddExamples(
             "grimoire-cli duplicates dismiss --resource-type book --member-ids <id> <id> --note \"different editions\"");
         command.AddResponseExample<Generated.Models.DismissalOut>();
