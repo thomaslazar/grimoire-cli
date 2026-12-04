@@ -156,6 +156,7 @@ public static class CampaignWikiCommands
         command.AddExamples(
             "echo '{\"title\":\"Baron Valdric\",\"body\":\"Rules [[Thornwall]].\",\"visibility\":\"group\"}' | grimoire-cli campaigns wiki create --id <campaign-id> --stdin",
             "jq -n --rawfile body npc.md '{title:\"Baron Valdric\",body:$body}' | grimoire-cli campaigns wiki create --id <campaign-id> --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "shared_user_ids: at most 500.");
         command.AddRequestShape<Generated.Models.WikiPageCreate>();
         command.AddResponseExample<Generated.Models.WikiPageSummaryOut>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -194,6 +195,7 @@ public static class CampaignWikiCommands
             "Visibility)."]);
         command.AddExamples(
             "echo '{\"title\":\"Baron Valdric the Grey\"}' | grimoire-cli campaigns wiki update --id <campaign-id> --page-id <page-id> --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "shared_user_ids: at most 500.");
         command.AddRequestShape<Generated.Models.WikiPageUpdate>();
         command.AddResponseExample<Generated.Models.WikiPageSummaryOut>();
         command.SetAction(async (parseResult, cancellationToken) =>

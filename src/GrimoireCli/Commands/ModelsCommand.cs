@@ -244,6 +244,7 @@ public static class ModelsCommand
         command.AddExamples(
             "grimoire-cli models update --id <id> --input meta.json",
             "echo '{\"is_supported\":true}' | grimoire-cli models update --id <id> --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.Model3DUpdate>();
         command.SetAction(async (parseResult, cancellationToken) =>
         {
@@ -291,6 +292,7 @@ public static class ModelsCommand
         command.AddExamples(
             "grimoire-cli models batch-update --input items.json",
             "jq -c '{items: .}' edits.json | grimoire-cli models batch-update --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200 per item.");
         command.AddRequestShape<Generated.Models.Model3DBulkUpdate>();
         command.AddResponseExample<Generated.Models.BulkResult>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -337,6 +339,7 @@ public static class ModelsCommand
         command.AddExamples(
             "grimoire-cli models batch-tag --input tags.json",
             "echo '{\"ids\":[\"<id>\"],\"tags\":[\"goblin\"]}' | grimoire-cli models batch-tag --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.BulkAddTags>();
         command.AddResponseExample<Generated.Models.BulkTagResult>();
         command.SetAction(async (parseResult, cancellationToken) =>

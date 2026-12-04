@@ -233,6 +233,7 @@ public static class TokensCommand
         command.AddExamples(
             "grimoire-cli tokens update --id <id> --input meta.json",
             "echo '{\"is_explicit\":true}' | grimoire-cli tokens update --id <id> --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.TokenUpdate>();
         command.SetAction(async (parseResult, cancellationToken) =>
         {
@@ -278,6 +279,7 @@ public static class TokensCommand
         command.AddExamples(
             "grimoire-cli tokens batch-update --input items.json",
             "jq -c '{items: .}' edits.json | grimoire-cli tokens batch-update --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200 per item.");
         command.AddRequestShape<Generated.Models.TokenBulkUpdate>();
         command.AddResponseExample<Generated.Models.BulkResult>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -324,6 +326,7 @@ public static class TokensCommand
         command.AddExamples(
             "grimoire-cli tokens batch-tag --input tags.json",
             "echo '{\"ids\":[\"<id>\"],\"tags\":[\"goblin\"]}' | grimoire-cli tokens batch-tag --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.BulkAddTags>();
         command.AddResponseExample<Generated.Models.BulkTagResult>();
         command.SetAction(async (parseResult, cancellationToken) =>

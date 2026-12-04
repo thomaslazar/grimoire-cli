@@ -234,6 +234,7 @@ public static class AudioCommand
         command.AddExamples(
             "grimoire-cli audio update --id <id> --input meta.json",
             "echo '{\"description\":\"tavern loop\"}' | grimoire-cli audio update --id <id> --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.AudioUpdate>();
         command.SetAction(async (parseResult, cancellationToken) =>
         {
@@ -279,6 +280,7 @@ public static class AudioCommand
         command.AddExamples(
             "grimoire-cli audio batch-update --input items.json",
             "jq -c '{items: .}' edits.json | grimoire-cli audio batch-update --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200 per item.");
         command.AddRequestShape<Generated.Models.AudioBulkUpdate>();
         command.AddResponseExample<Generated.Models.BulkResult>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -325,6 +327,7 @@ public static class AudioCommand
         command.AddExamples(
             "grimoire-cli audio batch-tag --input tags.json",
             "echo '{\"ids\":[\"<id>\"],\"tags\":[\"ambience\"]}' | grimoire-cli audio batch-tag --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.BulkAddTags>();
         command.AddResponseExample<Generated.Models.BulkTagResult>();
         command.SetAction(async (parseResult, cancellationToken) =>

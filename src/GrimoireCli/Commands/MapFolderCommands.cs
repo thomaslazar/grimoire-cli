@@ -66,6 +66,7 @@ public static class MapFolderCommands
             "subfolder of the tagged path reads empty.");
         command.AddExamples(
             "echo '{\"path\":\"battlemaps/caves\",\"tags\":[\"cave\"]}' | grimoire-cli maps folders set --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.FolderTagsUpdate>();
         command.AddResponseExample<Generated.Models.Backend__routers__maps___schemas__FolderTagsOut>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -107,6 +108,7 @@ public static class MapFolderCommands
             "",
             "All or nothing: there is no per-item error list and no exit 3 here.");
         command.AddExamples("grimoire-cli maps folders batch-set --input folders.json");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200 per item.");
         command.AddRequestShape<Generated.Models.BulkFolderTags>();
         command.AddResponseExample<Generated.Models.MapFoldersResponse>();
         command.SetAction(async (parseResult, cancellationToken) =>

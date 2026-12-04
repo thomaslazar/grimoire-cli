@@ -112,6 +112,7 @@ public static class CampaignsCommand
         command.AddExamples(
             "grimoire-cli campaigns create --input campaign.json",
             "echo '{\"name\":\"Curse of Strahd\"}' | grimoire-cli campaigns create --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "resources: at most 1000.");
         command.AddRequestShape<Generated.Models.CampaignCreate>();
         command.AddResponseExample<Generated.Models.CampaignOut>();
         command.SetAction(async (parseResult, cancellationToken) =>

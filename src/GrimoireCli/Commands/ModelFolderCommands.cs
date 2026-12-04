@@ -65,6 +65,7 @@ public static class ModelFolderCommands
             "model in a subfolder of the tagged path reads empty.");
         command.AddExamples(
             "echo '{\"path\":\"Goblins\",\"tags\":[\"goblin\"]}' | grimoire-cli models folders set --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.FolderTagsUpdate>();
         command.AddResponseExample<Generated.Models.Backend__routers__models___schemas__FolderTagsOut>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -106,6 +107,7 @@ public static class ModelFolderCommands
             "",
             "All or nothing: there is no per-item error list and no exit 3 here.");
         command.AddExamples("grimoire-cli models folders batch-set --input folders.json");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200 per item.");
         command.AddRequestShape<Generated.Models.BulkFolderTags>();
         command.AddResponseExample<Generated.Models.Model3DFoldersResponse>();
         command.SetAction(async (parseResult, cancellationToken) =>

@@ -67,6 +67,7 @@ public static class TokenFolderCommands
             "token in a subfolder of the tagged path reads empty.");
         command.AddExamples(
             "echo '{\"path\":\"Monsters\",\"tags\":[\"goblin\"]}' | grimoire-cli tokens folders set --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.FolderTagsUpdate>();
         command.AddResponseExample<Generated.Models.Backend__routers__tokens___schemas__FolderTagsOut>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -108,6 +109,7 @@ public static class TokenFolderCommands
             "",
             "All or nothing: there is no per-item error list and no exit 3 here.");
         command.AddExamples("grimoire-cli tokens folders batch-set --input folders.json");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200 per item.");
         command.AddRequestShape<Generated.Models.BulkFolderTags>();
         command.AddResponseExample<Generated.Models.TokenFoldersResponse>();
         command.SetAction(async (parseResult, cancellationToken) =>

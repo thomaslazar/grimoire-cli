@@ -68,6 +68,7 @@ public static class BookFolderCommands
         command.AddExamples(
             "grimoire-cli systems books folders set --id <system-id> --input folder.json",
             "echo '{\"path\":\"<id>/core/errata\",\"tags\":[\"errata\"]}' | grimoire-cli systems books folders set --id <system-id> --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.BookFolderUpdate>();
         command.AddResponseExample<Generated.Models.BookFolderOut>();
         command.SetAction(async (parseResult, cancellationToken) =>

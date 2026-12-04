@@ -308,6 +308,7 @@ public static class MapsCommand
             "grimoire-cli maps update --id <id> --input grid.json",
             "echo '{\"grid_px\":70}' | grimoire-cli maps update --id <id> --stdin",
             "echo '{\"grid_px\":0}' | grimoire-cli maps update --id <id> --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.MapUpdate>();
         command.SetAction(async (parseResult, cancellationToken) =>
         {
@@ -357,6 +358,7 @@ public static class MapsCommand
         command.AddExamples(
             "grimoire-cli maps batch-update --input items.json",
             "jq -c '{items: .}' edits.json | grimoire-cli maps batch-update --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200 per item.");
         command.AddRequestShape<Generated.Models.MapBulkUpdate>();
         command.AddResponseExample<Generated.Models.BulkResult>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -403,6 +405,7 @@ public static class MapsCommand
         command.AddExamples(
             "grimoire-cli maps batch-tag --input tags.json",
             "echo '{\"ids\":[\"<id>\"],\"tags\":[\"dungeon\"]}' | grimoire-cli maps batch-tag --stdin");
+        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.BulkAddTags>();
         command.AddResponseExample<Generated.Models.BulkTagResult>();
         command.SetAction(async (parseResult, cancellationToken) =>
