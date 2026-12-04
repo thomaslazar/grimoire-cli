@@ -20,6 +20,7 @@ public static class SystemsCommand
         command.Subcommands.Add(CreateUpdateCommand());
         command.Subcommands.Add(CreateBatchUpdateCommand());
         command.Subcommands.Add(CreateBatchTagCommand());
+        command.Subcommands.Add(CreateDeleteCommand());
         command.Subcommands.Add(CoverCommands.Create());
         command.Subcommands.Add(SystemBookCommands.Create());
         command.Subcommands.Add(CreateFactionsCommand());
@@ -264,6 +265,25 @@ public static class SystemsCommand
             var result = await new SystemsService(client).BatchUpdateAsync(body);
             ConsoleOutput.WriteRawJson(result);
             return BulkExit.CodeFor(GrimoireApiClient.HasItems(result, "errors"));
+        });
+        return command;
+    }
+
+    private static Command CreateDeleteCommand()
+    {
+        var idOption = new Option<string>("--id") { Description = "System ID", Required = true };
+        var command = new Command("delete", "Delete an empty system (gm or admin)") { idOption };
+        command.AddRoleRequired("gm or admin");
+        command.AddHelpSection("Notes", HelpSectionPosition.Top,
+            "Only a system with no books, child systems or campaigns; 409 names what is left.",
+            "",
+            "A system whose folder is still in the library is registered again by the next scan.");
+        command.AddExamples("grimoire-cli systems delete --id <system-id>");
+        command.SetAction(async (parseResult, cancellationToken) =>
+        {
+            var (client, _) = CommandHelper.BuildClient();
+            ConsoleOutput.WriteRawJson(await new SystemsService(client).DeleteAsync(parseResult.GetValue(idOption)!));
+            return 0;
         });
         return command;
     }

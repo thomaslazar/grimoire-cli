@@ -228,6 +228,7 @@ grimoire-cli config set server https://grimoire.example.com
 | `systems update --id <id> {--input <file> \| --stdin}` | Update one system's metadata (gm or admin) |
 | `systems batch-update {--input <file> \| --stdin}` | Update many systems in one transaction; exit 3 if partial (gm or admin) |
 | `systems batch-tag {--input <file> \| --stdin}` | Add tags to many systems, additively; exit 3 if partial (gm or admin) |
+| `systems delete --id <id>` | Delete an empty system (gm or admin) |
 | `books list [--system-id <id>] [--category <c>] [--limit <n>] [--offset <n>] [--sort title\|added_at] [--order asc\|desc] [--added-since <iso>]` | List books (defaults to 100 results) |
 | `books get --id <id>` | Get one book |
 | `books update --id <id> {--input <file> \| --stdin}` | Update one book's metadata (gm or admin) |

@@ -80,6 +80,13 @@ public class SystemsService
             notFoundHint: "No system with that ID. List them with: grimoire-cli systems list");
     }
 
+    /// <summary>DELETE /api/systems/{id}. Only an empty system; the 409 names what is left.</summary>
+    public async Task<string> DeleteAsync(string id)
+        => await _client.SendAsync(DeleteRequest(id), permissionHint: "the gm or admin role",
+            notFoundHint: "No system with that ID. List them with: grimoire-cli systems list");
+
+    internal RequestInformation DeleteRequest(string id) => _client.Api.Api.Systems[id].ToDeleteRequestInformation();
+
     /// <summary>
     /// POST /api/systems/bulk. One transaction, skip-and-continue: an unresolved id
     /// or a rejected item goes to errors and the rest still apply. Tag creation is

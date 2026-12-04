@@ -79,6 +79,13 @@ public class SystemsCommandTests
     }
 
     [Fact]
+    public void DeleteRequiresAnId()
+    {
+        Assert.NotEmpty(Root().Parse("systems delete").Errors);
+        Assert.Empty(Root().Parse("systems delete --id x").Errors);
+    }
+
+    [Fact]
     public void UpdateRequiresAnId()
     {
         Assert.NotEmpty(Root().Parse("systems update --stdin").Errors);

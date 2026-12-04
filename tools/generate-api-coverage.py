@@ -101,6 +101,7 @@ IMPLEMENTED = {
     "PATCH /api/systems/{system_id}": "`systems update` ✅",
     "POST /api/systems/bulk": "`systems batch-update` ✅",
     "POST /api/systems/bulk/tags": "`systems batch-tag` ✅",
+    "DELETE /api/systems/{system_id}": "`systems delete` ✅",
     "GET /api/books": "`books list` ✅",
     "GET /api/books/{book_id}": "`books get` ✅",
     "PATCH /api/books/{book_id}": "`books update` ✅",

@@ -664,6 +664,22 @@ sysget --id "$SR4"
   || fail "the written description did not read back: $(echo "$GET_JSON" | jq -r .description)"
 ok "systems update writes a field and systems get reads it back"
 
+# deleting Shadowrun 4 DE (it holds books) expecting a 409 and the system intact
+set +e
+"$CLI" systems delete --id "$SR4" >/dev/null 2>"$WORK/del409.err"; rc=$?
+set -e
+[ "$rc" -ne 0 ] || fail "deleting a non-empty system should exit non-zero"
+grep -q "409" "$WORK/del409.err" || fail "no 409 in: $(cat "$WORK/del409.err")"
+ok "systems delete refuses a non-empty system with 409"
+
+# deleting an unknown id expecting a not-found message (the hint replaces the status text)
+set +e
+"$CLI" systems delete --id does-not-exist >/dev/null 2>"$WORK/del404.err"; rc=$?
+set -e
+[ "$rc" -ne 0 ] || fail "deleting a missing system should exit non-zero"
+grep -qi "not found" "$WORK/del404.err" || fail "no not-found message in: $(cat "$WORK/del404.err")"
+ok "systems delete on a missing id exits non-zero as not found"
+
 # An unknown field is refused client-side: exit 1, and no request is made.
 # updating with an unknown field 'descriptoin' expecting exit 1 naming the typo
 printf '{"descriptoin":"typo"}' >"$WORK/typo.json"
@@ -2545,7 +2561,7 @@ SC_TRACK=$("$CLI" audio list 2>"$WORK/cli.err" | jq -r '.audio[0].id') \
 [ "$(jq -r '.has_cover' "$WORK/track.out")" = "false" ] \
   || fail "the audio fixture already has a set cover — the smoke fixture has drifted, pick another track: $(cat "$WORK/track.out")"
 
-# fetching the track's cover before one is set, expecting a 404
+# fetching the track's cover before one is set, expecting a not-found message (the hint replaces the status text)
 "$CLI" audio cover get --id "$SC_TRACK" --output "$WORK/nocover.bin" >/dev/null 2>&1 \
   && fail "audio cover get should 404 on a track with no set cover"
 ok "audio cover get refuses a track with no set cover"
