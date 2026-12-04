@@ -3,6 +3,59 @@
 All notable changes to grimoire-cli are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## v0.8.2 — 2026-12-04
+
+Patch release targeting Grimoire 1.12.0. It adds three commands that the new
+server makes possible and raises the supported floor to 1.12.0, so the range is
+now 1.12.0 only.
+
+### Highlights
+
+- **The floor rises to Grimoire 1.12.0.** `systems list --description-chars` is
+  a parameter 1.11.x silently ignores, answering 200 with full descriptions, so
+  an older server would drop the flag without a word. Login now warns on
+  anything before 1.12.0.
+- **`systems delete` removes an empty system.** Systems with present books,
+  child systems or campaigns are refused with a 409 that gives the reason;
+  books marked missing are deleted with it, and a system whose folder is still
+  in the library is registered again by the next scan.
+- **`systems list --description-chars` trims the heaviest field.** `0` leaves
+  descriptions out entirely, which shrinks a large library's listing to a
+  fraction of its size for callers that only need names and ids.
+- **`campaigns owner token get|upload|delete` gives the campaign owner a token.**
+  The owner has no membership to hang one on, so 1.12.0 stores it on the
+  campaign; only the owner may set it.
+- **New 1.12.0 behaviour is documented where it bites.** A changed book
+  `category` now moves the file into that category's folder, and the response
+  samples show `moved_to` / `moved`. A token upload clears the web token
+  editor's recipe. New input caps (200 tags, 500 `shared_user_ids`, 1000
+  campaign resources, 2000-character dismiss note) are listed on each command
+  that takes the field.
+
+### Features
+
+- feat: add campaigns owner token commands
+- feat: add systems delete
+- feat: add systems list --description-chars
+
+### Fixes
+
+- fix: match the owner token smoke check to the client's not-found output
+
+### Chores
+
+- chore: bump grimoire to 1.12.0 and regenerate the client
+- chore: bump version to 0.8.2
+- chore: target grimoire 1.12.0
+
+### Docs
+
+- docs: address final review of the 1.12.0 bump
+- docs: fold 1.12.0 limits into notes
+- docs: name 0.8.2 as the release targeting grimoire 1.12.0
+- docs: record grimoire 1.12.0 behaviour changes
+- docs: surface grimoire 1.12.0 behaviour changes in help
+
 ## v0.8.1 — 2026-11-24
 
 Patch release that adds Grimoire 1.11.1 to the tested range. No command was
