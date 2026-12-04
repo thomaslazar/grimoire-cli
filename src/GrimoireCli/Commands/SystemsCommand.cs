@@ -276,12 +276,15 @@ public static class SystemsCommand
     private static Command CreateDeleteCommand()
     {
         var idOption = new Option<string>("--id") { Description = "System ID", Required = true };
-        var command = new Command("delete", "Delete an empty system (gm or admin)") { idOption };
+        var command = new Command("delete", "Delete an empty system") { idOption };
         command.AddRoleRequired("gm or admin");
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
-            "Only a system with no books, child systems or campaigns; 409 names what is left.",
+            "Only a system with no present books, child systems or campaigns;",
+            "otherwise a 409 giving the reason. Books marked missing are deleted",
+            "with it.",
             "",
-            "A system whose folder is still in the library is registered again by the next scan.");
+            "A system whose folder is still in the library is registered again by",
+            "the next scan.");
         command.AddExamples("grimoire-cli systems delete --id <system-id>");
         command.SetAction(async (parseResult, cancellationToken) =>
         {

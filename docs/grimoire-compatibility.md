@@ -27,7 +27,8 @@ Each row above records a pairing that was necessary at the time — 1.5.6 → 1.
 because the 1.6.x line changed the token lifetime and made the library writable,
 1.7.0, 1.7.2, 1.8.0 and then 1.9.0 because each added a flag older servers silently
 drop, 1.10.1 because `books cover` needs routes older servers lack, and 1.11.0
-because `systems list --game-type` is a flag 1.10.x silently drops (below).
+because `systems list --game-type` is a flag 1.10.x silently drops (below),
+and 1.12.0 because 1.11.x silently drops `systems list --description-chars`.
 Absent a reason like that, a bump raises `MaxTestedVersion` and leaves the floor
 where it is. Whoever stays on an older Grimoire stays on the grimoire-cli release
 its row names. Those releases get no further fixes: upstream has no LTS line, so
@@ -330,10 +331,27 @@ help text follows it:
   (`backend/spa_fallback.py`), so `systems get --id ""` now exits 2 with the
   not-found hint rather than a not-JSON error.
 
+**0.9.0 raised the floor to 1.12.0.** It wraps the new routes below; an older
+server answers those 404 or 405. One input instead passes silently on 1.11.x:
+
+- **`systems list --description-chars`**: 1.11.x has no such query parameter,
+  so it returns 200 with full descriptions (`routers/systems/core.py:64` at
+  v1.12.0).
+- **`systems delete` and `campaigns owner token`** are new routes.
+- **`books update` / `batch-update`** with a changed `category` now move the
+  file and answer `moved_to` / `moved` (`routers/books/core.py:325-335`).
+- **A token upload** without the editor's `recipe` clears the stored recipe
+  (`routers/campaigns/uploads.py:474-476`).
+- **Input caps**: 1000 batch items (`services/bulk_service.py:36`), 500
+  `shared_user_ids` per item (`routers/campaigns/_schemas.py:13`), 200 book
+  `tags` (`routers/books/_schemas.py:24`).
+- **`backups create`** answers 409 when a file fails partway into the archive
+  (`routers/backups/core.py:57-59`).
+
 ## Runtime check
 
 `src/GrimoireCli/Api/GrimoireApiClient.cs` defines `MinSupportedVersion` and
-`MaxTestedVersion`, currently `"1.12.0"` and `"1.12.0"`. A check runs before the first
+`MaxTestedVersion`, both currently `"1.12.0"`. A check runs before the first
 request of any command, calling `GET /api/about` and comparing the reported
 version against that range. It is throttled to once every 24 hours — a
 config with a recent `lastVersionCheck` skips the probe entirely — and

@@ -155,6 +155,7 @@ public static class BooksCommand
             "grimoire-cli books update --id <id> --input metadata.json",
             "echo '{\"title\":\"New Title\"}' | grimoire-cli books update --id <id> --stdin");
         command.AddRequestShape<Generated.Models.Backend__routers__books___schemas__BookUpdate>();
+        command.AddResponseExample<Generated.Models.BookUpdateResponse>();
         command.SetAction(async (parseResult, cancellationToken) =>
         {
             string body;
@@ -209,7 +210,7 @@ public static class BooksCommand
             "grimoire-cli books batch-update --input items.json",
             "jq -c '{items: .}' edits.json | grimoire-cli books batch-update --stdin");
         command.AddRequestShape<Generated.Models.BookBulkUpdate>();
-        command.AddResponseExample<Generated.Models.BulkResult>();
+        command.AddResponseExample<Generated.Models.BookBulkResult>();
         command.SetAction(async (parseResult, cancellationToken) =>
         {
             string body;

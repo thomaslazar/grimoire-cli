@@ -110,7 +110,7 @@ public static class CampaignsCommand
             "",
             "parent_campaign_id must be another campaign of yours (404 otherwise).",
             "",
-            "resources: at most 1000.");
+            "resources: at most 1000; shared_user_ids: at most 500 per item.");
         command.AddExamples(
             "grimoire-cli campaigns create --input campaign.json",
             "echo '{\"name\":\"Curse of Strahd\"}' | grimoire-cli campaigns create --stdin");
