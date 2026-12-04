@@ -16,6 +16,7 @@ using GrimoireCli.Generated.Api.CancelScan;
 using GrimoireCli.Generated.Api.Changelog;
 using GrimoireCli.Generated.Api.Characters;
 using GrimoireCli.Generated.Api.Codex;
+using GrimoireCli.Generated.Api.Compendium;
 using GrimoireCli.Generated.Api.Content;
 using GrimoireCli.Generated.Api.DiceMaterials;
 using GrimoireCli.Generated.Api.Downloads;
@@ -147,6 +148,11 @@ namespace GrimoireCli.Generated.Api
         public global::GrimoireCli.Generated.Api.Codex.CodexRequestBuilder Codex
         {
             get => new global::GrimoireCli.Generated.Api.Codex.CodexRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The compendium property</summary>
+        public global::GrimoireCli.Generated.Api.Compendium.CompendiumRequestBuilder Compendium
+        {
+            get => new global::GrimoireCli.Generated.Api.Compendium.CompendiumRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The content property</summary>
         public global::GrimoireCli.Generated.Api.Content.ContentRequestBuilder Content

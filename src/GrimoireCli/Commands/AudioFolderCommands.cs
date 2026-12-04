@@ -62,7 +62,9 @@ public static class AudioFolderCommands
             "",
             "A tag reaches every audio track at or below the path in tags items and",
             "search. audio get matches folder_path exactly, so folder_tags on a",
-            "track in a subfolder of the tagged path reads empty.");
+            "track in a subfolder of the tagged path reads empty.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "echo '{\"path\":\"Ambience\",\"tags\":[\"ambience\"]}' | grimoire-cli audio folders set --stdin");
         command.AddRequestShape<Generated.Models.FolderTagsUpdate>();
@@ -104,7 +106,9 @@ public static class AudioFolderCommands
             "1 to 1000 folders. Each replaces that folder's tags, as set does, and",
             "each creates a permanent row the same way.",
             "",
-            "All or nothing: there is no per-item error list and no exit 3 here.");
+            "All or nothing: there is no per-item error list and no exit 3 here.",
+            "",
+            "tags: at most 200 per item.");
         command.AddExamples("grimoire-cli audio folders batch-set --input folders.json");
         command.AddRequestShape<Generated.Models.BulkFolderTags>();
         command.AddResponseExample<Generated.Models.AudioFoldersResponse>();

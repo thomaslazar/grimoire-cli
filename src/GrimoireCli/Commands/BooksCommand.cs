@@ -139,21 +139,23 @@ public static class BooksCommand
             "",
             "category names one folder: /, \\, .., a control or invisible character,",
             "a leading dot or over 100 characters is a 422.",
+            "A changed category moves the file into that category's folder unless its",
+            "folders already read as it; a read-only library moves nothing.",
             "",
             "language is stored as a lowercase English name (german); a code (de) or",
             "native name (Deutsch) resolves to it. An unknown language is stored as",
             "\"\" with no error.",
             "",
-            "Responds {\"status\": \"ok\"} and echoes nothing — read back with:",
-            "grimoire-cli books get --id <id>",
-            "",
             "genres and license draw on vocabularies: genres list, licenses list.",
             "Submit the name, not the id. Nothing validates against them — an",
-            "unmatched value is stored as written.");
+            "unmatched value is stored as written.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli books update --id <id> --input metadata.json",
             "echo '{\"title\":\"New Title\"}' | grimoire-cli books update --id <id> --stdin");
         command.AddRequestShape<Generated.Models.Backend__routers__books___schemas__BookUpdate>();
+        command.AddResponseExample<Generated.Models.BookUpdateResponse>();
         command.SetAction(async (parseResult, cancellationToken) =>
         {
             string body;
@@ -197,14 +199,18 @@ public static class BooksCommand
             "\"\" not null clears a field, and category/year/month/day/codex_id",
             "cannot be cleared — see books update.",
             "",
+            "A changed category moves the file as in books update.",
+            "",
             "Non-admin: access_level anywhere 403s the whole batch; a category change",
             "that widens visibility fails only its item. A non-http(s) URL or an",
-            "invalid category or year (see books update) 422s the whole batch.");
+            "invalid category or year (see books update) 422s the whole batch.",
+            "",
+            "tags: at most 200 per item.");
         command.AddExamples(
             "grimoire-cli books batch-update --input items.json",
             "jq -c '{items: .}' edits.json | grimoire-cli books batch-update --stdin");
         command.AddRequestShape<Generated.Models.BookBulkUpdate>();
-        command.AddResponseExample<Generated.Models.BulkResult>();
+        command.AddResponseExample<Generated.Models.BookBulkResult>();
         command.SetAction(async (parseResult, cancellationToken) =>
         {
             string body;
@@ -244,7 +250,9 @@ public static class BooksCommand
             "a set, use batch-update with tags.",
             "",
             "Exit 3 is HTTP 200 with a non-empty errors list — some ids did not",
-            "resolve while the rest were tagged.");
+            "resolve while the rest were tagged.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli books batch-tag --input tags.json",
             "echo '{\"ids\":[\"<id>\"],\"tags\":[\"cyberpunk\"]}' | grimoire-cli books batch-tag --stdin");

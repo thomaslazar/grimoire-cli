@@ -35,6 +35,9 @@ public static class CampaignsCommand
         command.Subcommands.Add(CampaignWikiCommands.Create());
         command.Subcommands.Add(CampaignGmScreenCommands.Create());
         command.Subcommands.Add(CampaignMembersCommands.Create());
+        var owner = new Command("owner", "The campaign owner");
+        owner.Subcommands.Add(CampaignOwnerTokenCommands.Create());
+        command.Subcommands.Add(owner);
         command.Subcommands.Add(CampaignGuestsCommands.Create());
         command.Subcommands.Add(CreateInvitesCommand());
         return command;
@@ -105,7 +108,9 @@ public static class CampaignsCommand
             "bulk does, but category_id is not accepted; an unknown user in",
             "shared_user_ids is a 400 and nothing is created.",
             "",
-            "parent_campaign_id must be another campaign of yours (404 otherwise).");
+            "parent_campaign_id must be another campaign of yours (404 otherwise).",
+            "",
+            "resources: at most 1000; shared_user_ids: at most 500 per item.");
         command.AddExamples(
             "grimoire-cli campaigns create --input campaign.json",
             "echo '{\"name\":\"Curse of Strahd\"}' | grimoire-cli campaigns create --stdin");

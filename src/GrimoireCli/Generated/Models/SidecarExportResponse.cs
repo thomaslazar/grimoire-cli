@@ -31,6 +31,8 @@ namespace GrimoireCli.Generated.Models
         public bool? ReadOnly { get; set; }
         /// <summary>The skipped_foreign property</summary>
         public int? SkippedForeign { get; set; }
+        /// <summary>The skipped_linked property</summary>
+        public int? SkippedLinked { get; set; }
         /// <summary>The skipped_missing property</summary>
         public int? SkippedMissing { get; set; }
         /// <summary>The written property</summary>
@@ -41,6 +43,7 @@ namespace GrimoireCli.Generated.Models
         public SidecarExportResponse()
         {
             AdditionalData = new Dictionary<string, object>();
+            SkippedLinked = 0;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -65,6 +68,7 @@ namespace GrimoireCli.Generated.Models
                 { "failed", n => { Failed = n.GetIntValue(); } },
                 { "read_only", n => { ReadOnly = n.GetBoolValue(); } },
                 { "skipped_foreign", n => { SkippedForeign = n.GetIntValue(); } },
+                { "skipped_linked", n => { SkippedLinked = n.GetIntValue(); } },
                 { "skipped_missing", n => { SkippedMissing = n.GetIntValue(); } },
                 { "written", n => { Written = n.GetIntValue(); } },
             };
@@ -81,6 +85,7 @@ namespace GrimoireCli.Generated.Models
             writer.WriteIntValue("failed", Failed);
             writer.WriteBoolValue("read_only", ReadOnly);
             writer.WriteIntValue("skipped_foreign", SkippedForeign);
+            writer.WriteIntValue("skipped_linked", SkippedLinked);
             writer.WriteIntValue("skipped_missing", SkippedMissing);
             writer.WriteIntValue("written", Written);
             writer.WriteAdditionalData(AdditionalData);

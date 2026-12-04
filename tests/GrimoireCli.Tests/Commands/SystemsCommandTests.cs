@@ -79,6 +79,13 @@ public class SystemsCommandTests
     }
 
     [Fact]
+    public void DeleteRequiresAnId()
+    {
+        Assert.NotEmpty(Root().Parse("systems delete").Errors);
+        Assert.Empty(Root().Parse("systems delete --id x").Errors);
+    }
+
+    [Fact]
     public void UpdateRequiresAnId()
     {
         Assert.NotEmpty(Root().Parse("systems update --stdin").Errors);
@@ -187,10 +194,10 @@ public class SystemsCommandTests
         Assert.Contains("Run --help-full", output);
     }
 
-    private static string ListUri(string? gameType)
+    private static string ListUri(string? gameType, int? descriptionChars = null)
     {
         var client = new GrimoireCli.Api.GrimoireApiClient(new GrimoireCli.Configuration.AppConfig { Server = "http://example.test", AccessToken = "t" });
-        var info = new GrimoireCli.Services.SystemsService(client).ListRequest(null, false, null, null, null, null, null, null, null, false, gameType);
+        var info = new GrimoireCli.Services.SystemsService(client).ListRequest(null, false, null, null, null, null, null, null, null, false, gameType, descriptionChars);
         info.PathParameters["baseurl"] = "http://example.test";
         return info.URI.AbsoluteUri;
     }
@@ -200,6 +207,19 @@ public class SystemsCommandTests
 
     [Fact]
     public void ListSendsNoQueryWithoutGameType() => Assert.Equal("http://example.test/api/systems", ListUri(null));
+
+    [Fact]
+    public void ListSendsDescriptionCharsZero() => Assert.Contains("description_chars=0", ListUri(null, 0));
+
+    [Fact]
+    public void ListOmitsDescriptionCharsByDefault() => Assert.DoesNotContain("description_chars", ListUri(null));
+
+    [Fact]
+    public void ListParsesDescriptionChars()
+    {
+        Assert.Empty(Root().Parse("systems list --description-chars 0").Errors);
+        Assert.NotEmpty(Root().Parse("systems list --description-chars x").Errors);
+    }
 
     [Fact]
     public void ListRejectsAnUnknownGameType()

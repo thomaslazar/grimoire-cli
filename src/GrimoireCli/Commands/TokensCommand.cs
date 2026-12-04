@@ -229,7 +229,9 @@ public static class TokensCommand
             "Clear description with \"\"; an explicit null does nothing.",
             "",
             "Responds {\"status\": \"ok\"} and echoes nothing — read back with:",
-            "grimoire-cli tokens get --id <id>");
+            "grimoire-cli tokens get --id <id>",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli tokens update --id <id> --input meta.json",
             "echo '{\"is_explicit\":true}' | grimoire-cli tokens update --id <id> --stdin");
@@ -274,7 +276,9 @@ public static class TokensCommand
             "HTTP 200 with a non-empty errors list — a partial write.",
             "",
             "Nothing else is per-item: a schema-invalid item 422s the whole batch",
-            "and nothing is written. No tag may contain / or \\.");
+            "and nothing is written. No tag may contain / or \\.",
+            "",
+            "tags: at most 200 per item.");
         command.AddExamples(
             "grimoire-cli tokens batch-update --input items.json",
             "jq -c '{items: .}' edits.json | grimoire-cli tokens batch-update --stdin");
@@ -320,7 +324,9 @@ public static class TokensCommand
             "",
             "Only an unresolved id lands in errors. Exit 3 is HTTP 200 with a",
             "non-empty errors list — a partial write. A tag containing / or \\ is a",
-            "422 on the whole request, which writes nothing.");
+            "422 on the whole request, which writes nothing.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli tokens batch-tag --input tags.json",
             "echo '{\"ids\":[\"<id>\"],\"tags\":[\"goblin\"]}' | grimoire-cli tokens batch-tag --stdin");

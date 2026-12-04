@@ -1,6 +1,6 @@
 {
-  "descriptionHash": "61BE45A713ABF53F0C0B5A12E1C47F116EDEA9D92E9B7C0B8187607AABD03F6529909B68027F38A20FD899C88A8A6E28A5B24F88E31A5317CF9C192DDAED190E",
-  "descriptionLocation": "http://host.docker.internal:9481/api/openapi.json",
+  "descriptionHash": "F8254D3C0CCB2B1D9873047432852ECA978593E8175FBCBC1B751F12405FFE4C7FD597491CC3D65A5BC13AD47088BA9BADDA212E9B4253BD0D2F08C786A24288",
+  "descriptionLocation": "http://grimoire:9481/api/openapi.json",
   "lockFileVersion": "1.0.0",
   "kiotaVersion": "1.35.0",
   "clientClassName": "GrimoireApiClient",

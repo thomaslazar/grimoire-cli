@@ -14,13 +14,13 @@ public class SystemsService
     public async Task<string> ListAsync(
         string? sort, bool desc, string? genre, string? family,
         string? parentSystem, string? edition, string? license, bool? isExplicit,
-        string? parentId, bool includeChildren, string? gameType)
-        => await _client.SendAsync(ListRequest(sort, desc, genre, family, parentSystem, edition, license, isExplicit, parentId, includeChildren, gameType));
+        string? parentId, bool includeChildren, string? gameType, int? descriptionChars)
+        => await _client.SendAsync(ListRequest(sort, desc, genre, family, parentSystem, edition, license, isExplicit, parentId, includeChildren, gameType, descriptionChars));
 
     internal RequestInformation ListRequest(
         string? sort, bool desc, string? genre, string? family,
         string? parentSystem, string? edition, string? license, bool? isExplicit,
-        string? parentId, bool includeChildren, string? gameType)
+        string? parentId, bool includeChildren, string? gameType, int? descriptionChars)
         => _client.Api.Api.Systems.ToGetRequestInformation(c =>
         {
             c.QueryParameters.Sort = sort;
@@ -36,6 +36,7 @@ public class SystemsService
             // parameter and an explicit false mean the same thing.
             c.QueryParameters.IncludeChildren = includeChildren ? true : null;
             c.QueryParameters.GameType = gameType;
+            c.QueryParameters.DescriptionChars = descriptionChars;
         });
 
     public async Task<string> GetAsync(
@@ -78,6 +79,13 @@ public class SystemsService
             permissionHint: "the gm or admin role",
             notFoundHint: "No system with that ID. List them with: grimoire-cli systems list");
     }
+
+    /// <summary>DELETE /api/systems/{id}. Only an empty system; the 409 names what is left.</summary>
+    public async Task<string> DeleteAsync(string id)
+        => await _client.SendAsync(DeleteRequest(id), permissionHint: "the gm or admin role",
+            notFoundHint: "No system with that ID. List them with: grimoire-cli systems list");
+
+    internal RequestInformation DeleteRequest(string id) => _client.Api.Api.Systems[id].ToDeleteRequestInformation();
 
     /// <summary>
     /// POST /api/systems/bulk. One transaction, skip-and-continue: an unresolved id

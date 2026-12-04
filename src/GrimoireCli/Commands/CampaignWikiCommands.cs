@@ -152,7 +152,9 @@ public static class CampaignWikiCommands
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
             [.. Locked, "",
             "Needs campaign membership. An empty title becomes Untitled; parent_id",
-            "must be a page you can edit."]);
+            "must be a page you can edit.",
+            "",
+            "shared_user_ids: at most 500."]);
         command.AddExamples(
             "echo '{\"title\":\"Baron Valdric\",\"body\":\"Rules [[Thornwall]].\",\"visibility\":\"group\"}' | grimoire-cli campaigns wiki create --id <campaign-id> --stdin",
             "jq -n --rawfile body npc.md '{title:\"Baron Valdric\",body:$body}' | grimoire-cli campaigns wiki create --id <campaign-id> --stdin");
@@ -191,7 +193,9 @@ public static class CampaignWikiCommands
             [.. Locked, "",
             "Send only the fields to change. parent_id \"\" moves the page to the top",
             "level; \"\" clears icon and icon_color. Needs edit access (see",
-            "Visibility)."]);
+            "Visibility).",
+            "",
+            "shared_user_ids: at most 500."]);
         command.AddExamples(
             "echo '{\"title\":\"Baron Valdric the Grey\"}' | grimoire-cli campaigns wiki update --id <campaign-id> --page-id <page-id> --stdin");
         command.AddRequestShape<Generated.Models.WikiPageUpdate>();

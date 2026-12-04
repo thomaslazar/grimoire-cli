@@ -116,7 +116,9 @@ public static class CampaignResourcesCommands
             "",
             "A visibility outside gm|public|private becomes gm; a restricted book is",
             "forced to gm regardless. Other ids are not checked. An invalid category_id",
-            "or an unknown user in shared_user_ids fails the whole call with 400."]);
+            "or an unknown user in shared_user_ids fails the whole call with 400.",
+            "",
+            "shared_user_ids: at most 500 per item; resources: at most 1000."]);
         command.AddExamples("echo '{\"resources\":[{\"resource_type\":\"book\",\"resource_id\":\"<id>\"}]}' | grimoire-cli campaigns resources bulk --id <campaign-id> --stdin");
         command.AddRequestShape<Generated.Models.ResourceBulkAdd>();
         command.AddResponseExampleArray<Generated.Models.LinkedResourceOut>();

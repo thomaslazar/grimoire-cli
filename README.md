@@ -223,11 +223,12 @@ grimoire-cli config set server https://grimoire.example.com
 | `me` | Show the authenticated account (id, username, role, flags) |
 | `config get` | Show current configuration |
 | `config set <key> <value>` | Set a configuration value (`server` is the only valid key) |
-| `systems list [--game-type ttrpg\|wargame] [--sort name\|book_count\|page_count\|year] [--desc] [--genre <g>] [--family <f>] [--parent-system <p>] [--edition <e>] [--license <l>] [--explicit true\|false] [--parent-id <id>] [--include-children]` | List all game systems |
+| `systems list [--game-type ttrpg\|wargame] [--sort name\|book_count\|page_count\|year] [--desc] [--genre <g>] [--family <f>] [--parent-system <p>] [--edition <e>] [--license <l>] [--explicit true\|false] [--parent-id <id>] [--include-children] [--description-chars <n>]` | List all game systems |
 | `systems get --id <id> [--book-sort category\|title\|page_count\|year] [--book-desc] [--genre <g>] [--category <c>] [--explicit true\|false] [--include-books true\|false]` | Get a single game system, with its books |
 | `systems update --id <id> {--input <file> \| --stdin}` | Update one system's metadata (gm or admin) |
 | `systems batch-update {--input <file> \| --stdin}` | Update many systems in one transaction; exit 3 if partial (gm or admin) |
 | `systems batch-tag {--input <file> \| --stdin}` | Add tags to many systems, additively; exit 3 if partial (gm or admin) |
+| `systems delete --id <id>` | Delete an empty system (gm or admin) |
 | `books list [--system-id <id>] [--category <c>] [--limit <n>] [--offset <n>] [--sort title\|added_at] [--order asc\|desc] [--added-since <iso>]` | List books (defaults to 100 results) |
 | `books get --id <id>` | Get one book |
 | `books update --id <id> {--input <file> \| --stdin}` | Update one book's metadata (gm or admin) |
@@ -448,6 +449,9 @@ grimoire-cli config set server https://grimoire.example.com
 | `campaigns members sheet delete --id <campaign-id> --member-id <member-id>` | Remove a member's character sheet |
 | `campaigns members sheet from-source --id <campaign-id> --member-id <member-id> --source-type <book\|file> --source-id <id>` | Copy a blank sheet PDF into a member's slot |
 | `campaigns members sheet sources --id <campaign-id>` | Blank sheets you can copy into a slot |
+| `campaigns owner token get --id <campaign-id> --output <path\|->` | Download the owner's token |
+| `campaigns owner token upload --id <campaign-id> --file <path>` | Upload the owner's token |
+| `campaigns owner token delete --id <campaign-id>` | Remove the owner's token |
 | `campaigns guests list --id <campaign-id>` | List the campaign's guests and their codes |
 | `campaigns guests create --id <campaign-id> [--nickname <name>]` | Create a guest and their invite code |
 | `campaigns guests regenerate --id <campaign-id> --member-id <member-id>` | Replace a guest's invite code |
@@ -601,7 +605,7 @@ Verified API behaviour worth reading before designing a command: [docs/grimoire-
 
 ## Compatibility
 
-Requires Grimoire **v1.11.0 – v1.11.1**. The CLI warns on login if the server reports a version outside that range. See [docs/grimoire-compatibility.md](docs/grimoire-compatibility.md) for the version matrix and the bump procedure.
+Requires Grimoire **v1.12.0**. The CLI warns on login if the server reports a version outside that range. See [docs/grimoire-compatibility.md](docs/grimoire-compatibility.md) for the version matrix and the bump procedure.
 
 ## License
 

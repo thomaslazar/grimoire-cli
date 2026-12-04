@@ -159,14 +159,14 @@ public static class DuplicatesScanCommands
             Required = true,
             AllowMultipleArgumentsPerToken = true,
         };
-        var noteOption = new Option<string?>("--note") { Description = "Why they are not duplicates" };
+        var noteOption = new Option<string?>("--note") { Description = "Why they are not duplicates; max 2000 characters" };
         var command = new Command("dismiss", "Mark a group as not duplicates")
         {
             resourceTypeOption, memberIdsOption, noteOption
         };
         command.AddRoleRequired("admin");
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
-            "At least two --member-ids. Reversible with undismiss.");
+            "Two to 500 --member-ids. Reversible with undismiss.");
         command.AddExamples(
             "grimoire-cli duplicates dismiss --resource-type book --member-ids <id> <id> --note \"different editions\"");
         command.AddResponseExample<Generated.Models.DismissalOut>();

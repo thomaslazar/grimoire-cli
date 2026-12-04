@@ -81,6 +81,14 @@ namespace GrimoireCli.Generated.Models
 #else
         public global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_sort_order SortOrder { get; set; }
 #endif
+        /// <summary>The token_editable property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_token_editable? TokenEditable { get; set; }
+#nullable restore
+#else
+        public global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_token_editable TokenEditable { get; set; }
+#endif
         /// <summary>The visibility property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -123,6 +131,7 @@ namespace GrimoireCli.Generated.Models
                 { "resource_type", n => { ResourceType = n.GetStringValue(); } },
                 { "shared_user_ids", n => { SharedUserIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "sort_order", n => { SortOrder = n.GetObjectValue<global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_sort_order>(global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_sort_order.CreateFromDiscriminatorValue); } },
+                { "token_editable", n => { TokenEditable = n.GetObjectValue<global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_token_editable>(global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_token_editable.CreateFromDiscriminatorValue); } },
                 { "visibility", n => { Visibility = n.GetObjectValue<global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_visibility>(global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_visibility.CreateFromDiscriminatorValue); } },
             };
         }
@@ -142,6 +151,7 @@ namespace GrimoireCli.Generated.Models
             writer.WriteStringValue("resource_type", ResourceType);
             writer.WriteCollectionOfPrimitiveValues<string>("shared_user_ids", SharedUserIds);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_sort_order>("sort_order", SortOrder);
+            writer.WriteObjectValue<global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_token_editable>("token_editable", TokenEditable);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_visibility>("visibility", Visibility);
             writer.WriteAdditionalData(AdditionalData);
         }
@@ -334,6 +344,68 @@ namespace GrimoireCli.Generated.Models
                 }
                 else {
                     writer.WriteObjectValue<global::GrimoireCli.Generated.Models.LinkedResourceOut_sort_orderMember1>(null, LinkedResourceOutSortOrderMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="bool"/>, <see cref="global::GrimoireCli.Generated.Models.LinkedResourceOut_token_editableMember1"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class LinkedResourceOut_token_editable : IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Composed type representation for type <see cref="bool"/></summary>
+            public bool? Boolean { get; set; }
+            /// <summary>Composed type representation for type <see cref="global::GrimoireCli.Generated.Models.LinkedResourceOut_token_editableMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::GrimoireCli.Generated.Models.LinkedResourceOut_token_editableMember1? LinkedResourceOutTokenEditableMember1 { get; set; }
+#nullable restore
+#else
+            public global::GrimoireCli.Generated.Models.LinkedResourceOut_token_editableMember1 LinkedResourceOutTokenEditableMember1 { get; set; }
+#endif
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_token_editable"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_token_editable CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::GrimoireCli.Generated.Models.LinkedResourceOut.LinkedResourceOut_token_editable();
+                if(parseNode.GetBoolValue() is bool booleanValue)
+                {
+                    result.Boolean = booleanValue;
+                }
+                else {
+                    result.LinkedResourceOutTokenEditableMember1 = new global::GrimoireCli.Generated.Models.LinkedResourceOut_token_editableMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(LinkedResourceOutTokenEditableMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(LinkedResourceOutTokenEditableMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Boolean != null)
+                {
+                    writer.WriteBoolValue(null, Boolean);
+                }
+                else {
+                    writer.WriteObjectValue<global::GrimoireCli.Generated.Models.LinkedResourceOut_token_editableMember1>(null, LinkedResourceOutTokenEditableMember1);
                 }
             }
         }

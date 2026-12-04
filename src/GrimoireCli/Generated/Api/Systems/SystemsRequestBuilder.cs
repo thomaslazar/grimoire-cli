@@ -41,7 +41,7 @@ namespace GrimoireCli.Generated.Api.Systems
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SystemsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/systems{?edition*,explicit*,family*,game_type*,genre*,include_children*,license*,order*,parent_id*,parent_system*,sort*}", pathParameters)
+        public SystemsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/systems{?description_chars*,edition*,explicit*,family*,game_type*,genre*,include_children*,license*,order*,parent_id*,parent_system*,sort*}", pathParameters)
         {
         }
         /// <summary>
@@ -49,7 +49,7 @@ namespace GrimoireCli.Generated.Api.Systems
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SystemsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/systems{?edition*,explicit*,family*,game_type*,genre*,include_children*,license*,order*,parent_id*,parent_system*,sort*}", rawUrl)
+        public SystemsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/systems{?description_chars*,edition*,explicit*,family*,game_type*,genre*,include_children*,license*,order*,parent_id*,parent_system*,sort*}", rawUrl)
         {
         }
         /// <summary>
@@ -110,6 +110,9 @@ namespace GrimoireCli.Generated.Api.Systems
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class SystemsRequestBuilderGetQueryParameters 
         {
+            /// <summary>Cut each description to this many characters, with an ellipsis where text was dropped; `0` leaves descriptions out. A grid of cards shows a few lines of each and a picker none, and the descriptions are most of a large library&apos;s response. The whole description when omitted.</summary>
+            [QueryParameter("description_chars")]
+            public int? DescriptionChars { get; set; }
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
             #pragma warning disable CS1591

@@ -20,6 +20,7 @@ public static class SystemsCommand
         command.Subcommands.Add(CreateUpdateCommand());
         command.Subcommands.Add(CreateBatchUpdateCommand());
         command.Subcommands.Add(CreateBatchTagCommand());
+        command.Subcommands.Add(CreateDeleteCommand());
         command.Subcommands.Add(CoverCommands.Create());
         command.Subcommands.Add(SystemBookCommands.Create());
         command.Subcommands.Add(CreateFactionsCommand());
@@ -59,9 +60,10 @@ public static class SystemsCommand
         var parentIdOption = new Option<string?>("--parent-id") { Description = "List only the children of this container" };
         var includeChildrenOption = new Option<bool>("--include-children") { Description = "Include container children (hidden by default)" };
         var gameTypeOption = OptionHelpers.Choice("--game-type", "Only role-playing (books/) or only wargame (armory/) systems; default both", GameTypes);
+        var descriptionCharsOption = new Option<int?>("--description-chars") { Description = "Cut each description to N chars; 0 omits them" };
         var command = new Command("list", "List all game systems")
         {
-            gameTypeOption, sortOption, descOption, genreOption, familyOption,
+            gameTypeOption, descriptionCharsOption, sortOption, descOption, genreOption, familyOption,
             parentOption, editionOption, licenseOption, explicitOption,
             parentIdOption, includeChildrenOption
         };
@@ -102,7 +104,8 @@ public static class SystemsCommand
                 parseResult.GetValue(explicitOption),
                 parseResult.GetValue(parentIdOption),
                 parseResult.GetValue(includeChildrenOption),
-                parseResult.GetValue(gameTypeOption));
+                parseResult.GetValue(gameTypeOption),
+                parseResult.GetValue(descriptionCharsOption));
             ConsoleOutput.WriteRawJson(result);
             return 0;
         });
@@ -188,7 +191,9 @@ public static class SystemsCommand
             "Nothing validates against them — an unmatched value is stored as written.",
             "",
             "Responds {\"status\": \"ok\"} and echoes nothing — read back with:",
-            "grimoire-cli systems get --id <id>");
+            "grimoire-cli systems get --id <id>",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli systems update --id <id> --input metadata.json",
             "echo '{\"system_family\":\"Shadowrun\"}' | grimoire-cli systems update --id <id> --stdin");
@@ -238,7 +243,9 @@ public static class SystemsCommand
             "year aside — see systems update.",
             "",
             "Non-admin: access_level fails only its item. A non-http(s) URL or a",
-            "year outside 0-9999 422s the whole batch.");
+            "year outside 0-9999 422s the whole batch.",
+            "",
+            "tags: at most 200 per item.");
         command.AddExamples(
             "grimoire-cli systems batch-update --input items.json",
             "jq -c '{items: .}' edits.json | grimoire-cli systems batch-update --stdin");
@@ -266,6 +273,28 @@ public static class SystemsCommand
         return command;
     }
 
+    private static Command CreateDeleteCommand()
+    {
+        var idOption = new Option<string>("--id") { Description = "System ID", Required = true };
+        var command = new Command("delete", "Delete an empty system") { idOption };
+        command.AddRoleRequired("gm or admin");
+        command.AddHelpSection("Notes", HelpSectionPosition.Top,
+            "Only a system with no present books, child systems or campaigns;",
+            "otherwise a 409 giving the reason. Books marked missing are deleted",
+            "with it.",
+            "",
+            "A system whose folder is still in the library is registered again by",
+            "the next scan.");
+        command.AddExamples("grimoire-cli systems delete --id <system-id>");
+        command.SetAction(async (parseResult, cancellationToken) =>
+        {
+            var (client, _) = CommandHelper.BuildClient();
+            ConsoleOutput.WriteRawJson(await new SystemsService(client).DeleteAsync(parseResult.GetValue(idOption)!));
+            return 0;
+        });
+        return command;
+    }
+
     private static Command CreateBatchTagCommand()
     {
         var inputOption = new Option<string?>("--input") { Description = "Read the body from this file" };
@@ -283,7 +312,9 @@ public static class SystemsCommand
             "replace a set, use batch-update with tags.",
             "",
             "Exit 3 is HTTP 200 with a non-empty errors list — some ids did not",
-            "resolve while the rest were tagged.");
+            "resolve while the rest were tagged.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli systems batch-tag --input tags.json",
             "echo '{\"ids\":[\"<id>\"],\"tags\":[\"cyberpunk\"]}' | grimoire-cli systems batch-tag --stdin");

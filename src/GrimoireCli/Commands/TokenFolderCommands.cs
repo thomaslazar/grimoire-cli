@@ -64,7 +64,9 @@ public static class TokenFolderCommands
             "",
             "A tag reaches every token at or below the path in tags items and",
             "search. tokens get matches folder_path exactly, so folder_tags on a",
-            "token in a subfolder of the tagged path reads empty.");
+            "token in a subfolder of the tagged path reads empty.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "echo '{\"path\":\"Monsters\",\"tags\":[\"goblin\"]}' | grimoire-cli tokens folders set --stdin");
         command.AddRequestShape<Generated.Models.FolderTagsUpdate>();
@@ -106,7 +108,9 @@ public static class TokenFolderCommands
             "1 to 1000 folders. Each replaces that folder's tags, as set does, and",
             "each creates a permanent row the same way.",
             "",
-            "All or nothing: there is no per-item error list and no exit 3 here.");
+            "All or nothing: there is no per-item error list and no exit 3 here.",
+            "",
+            "tags: at most 200 per item.");
         command.AddExamples("grimoire-cli tokens folders batch-set --input folders.json");
         command.AddRequestShape<Generated.Models.BulkFolderTags>();
         command.AddResponseExample<Generated.Models.TokenFoldersResponse>();

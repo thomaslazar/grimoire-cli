@@ -53,7 +53,7 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SchemasRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/characters/schemas", pathParameters)
+        public SchemasRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/characters/schemas{?server_wide*}", pathParameters)
         {
         }
         /// <summary>
@@ -61,11 +61,11 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SchemasRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/characters/schemas", rawUrl)
+        public SchemasRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/characters/schemas{?server_wide*}", rawUrl)
         {
         }
         /// <summary>
-        /// Every schema this user has installed.
+        /// Every schema this user can use: their own, then the server-wide ones.A server-wide sheet the user also has a copy of is listed once, as theircopy, since that is the one their characters render with.
         /// </summary>
         /// <returns>A <see cref="global::GrimoireCli.Generated.Models.SchemaListResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -97,11 +97,11 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas
         /// <exception cref="global::GrimoireCli.Generated.Models.HTTPValidationError">When receiving a 422 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::GrimoireCli.Generated.Models.SchemaDetail?> PostAsync(global::GrimoireCli.Generated.Models.SchemaImport body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::GrimoireCli.Generated.Models.SchemaDetail?> PostAsync(global::GrimoireCli.Generated.Models.SchemaImport body, Action<RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.SchemasRequestBuilder.SchemasRequestBuilderPostQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::GrimoireCli.Generated.Models.SchemaDetail> PostAsync(global::GrimoireCli.Generated.Models.SchemaImport body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::GrimoireCli.Generated.Models.SchemaDetail> PostAsync(global::GrimoireCli.Generated.Models.SchemaImport body, Action<RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.SchemasRequestBuilder.SchemasRequestBuilderPostQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -113,7 +113,7 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas
             return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.SchemaDetail>(requestInfo, global::GrimoireCli.Generated.Models.SchemaDetail.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Every schema this user has installed.
+        /// Every schema this user can use: their own, then the server-wide ones.A server-wide sheet the user also has a copy of is listed once, as theircopy, since that is the one their characters render with.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -139,11 +139,11 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(global::GrimoireCli.Generated.Models.SchemaImport body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::GrimoireCli.Generated.Models.SchemaImport body, Action<RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.SchemasRequestBuilder.SchemasRequestBuilderPostQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(global::GrimoireCli.Generated.Models.SchemaImport body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::GrimoireCli.Generated.Models.SchemaImport body, Action<RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.SchemasRequestBuilder.SchemasRequestBuilderPostQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -171,11 +171,21 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas
         {
         }
         /// <summary>
+        /// Install a pasted schema, replacing this user&apos;s copy if it exists.Validation happens here rather than at render: a schema that names anunknown field type or hides a script in its layout is rejected with amessage saying so, which is far better than a sheet that draws nothinglater.The sheet arrives either already parsed (``document``) or as text, which isread as JSON and then as YAML. A custom sheet&apos;s HTML and CSS may come astheir own fields rather than escaped into the document, matching how thecommunity repo keeps them in sibling files.
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class SchemasRequestBuilderPostQueryParameters 
+        {
+            /// <summary>Install for every account (admin)</summary>
+            [QueryParameter("server_wide")]
+            public bool? ServerWide { get; set; }
+        }
+        /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class SchemasRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class SchemasRequestBuilderPostRequestConfiguration : RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.SchemasRequestBuilder.SchemasRequestBuilderPostQueryParameters>
         {
         }
     }

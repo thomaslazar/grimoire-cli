@@ -94,22 +94,32 @@ Applies to both `PATCH /api/systems/{id}` and `PATCH /api/books/{id}`
   `category`**, as of 1.11.0: the validator trims it, then 422s a blank value
   (`category can't be blank`), one over `CATEGORY_MAX_LENGTH = 100` characters,
   and one holding `/`, `\`, `..` or a control character or starting with a dot
-  (`routers/books/_schemas.py:22`, `:107-121`, v1.11.0). In a bulk body that
+  (`routers/books/_schemas.py:24`, `:126-140`, v1.12.0). In a bulk body that
   422 fails the whole request, not its item. The integer fields (`year` on
   systems; `year`/`month`/`day` on books) **cannot be cleared at all** — `null`
   is dropped and `""` fails Pydantic coercion with a 422.
 - **`year` is 0–9999** on both, as of 1.11.0, else 422
-  (`routers/books/_schemas.py:46`, `routers/systems/_schemas.py:84`, v1.11.0).
-  A book's `month` is 1–12 and `day` 1–31 (`books/_schemas.py:123-135`).
+  (`routers/books/_schemas.py:55`, `routers/systems/_schemas.py:85`, v1.12.0).
+  A book's `month` is 1–12 and `day` 1–31 (`books/_schemas.py:142-154`).
 - **`genres` and `tags` must be JSON lists**, as of 1.11.0: a bare string is a
-  422 (`books/_schemas.py:91-93`, `systems/_schemas.py:131-132`,
+  422 (`books/_schemas.py:110-112`, `systems/_schemas.py:132-133`, v1.12.0;
   `services/tag_service/_catalog.py:75-77`, v1.11.0). 1.10.2 iterated the
   string, storing one entry per character.
 - **Unknown keys are silently discarded.** Neither `GameSystemUpdate` nor
   `BookUpdate` sets `model_config`, so Pydantic's default `extra='ignore'` applies:
   a typo'd field name returns `{"status":"ok"}` and changes nothing.
 - **The response is `{"status":"ok"}`**, not the updated row. Seeing the result
-  takes a follow-up `GET`.
+  takes a follow-up `GET`. As of 1.12.0 a book's response adds `moved_to` (below).
+- **A book's changed `category` moves its file**; as of 1.12.0 the response
+  says where. `PATCH` commits the edit, then moves the file into the folder for the new
+  category and answers `moved_to`, the new library-relative path, or `null`
+  when it stayed (`routers/books/core.py:319-335`, v1.12.0); `POST
+  /api/books/bulk` adds `moved: [{id, relative_path}]` (`:368-383`,
+  `:417-442`). The file stays put when its folders already read as the new
+  category — a book in `Maps/Some Series/` set to `map` — on a read-only
+  library, and in or into a linked folder (`_relocation_target`,
+  `services/library_fs/moves.py:67-95`, v1.12.0). A failed move is logged and
+  the category edit still stands (`_relocate`, `books/core.py:386-414`).
 - **`tags` replace, they don't merge** (`tag_service.sync_tags_from_payload`).
   Tags live in shared tables rather than a column (upstream #235). v1.5.4 had no
   additive tag endpoint and no bulk endpoints. **v1.5.5 ships both** (issue
@@ -143,12 +153,12 @@ Applies to both `PATCH /api/systems/{id}` and `PATCH /api/books/{id}`
   value regardless, so the two diverge permanently and renaming the folder on
   disk creates a *second* system row instead of updating the first.
   **v1.5.5 guards the rename** (`_apply_rename`,
-  `backend/routers/systems/core.py:529-549`, v1.11.0, issue #261/#262): a name clash now
+  `backend/routers/systems/core.py:572-592`, v1.12.0, issue #261/#262): a name clash now
   raises a 409, and a successful rename sets `GameSystem.name_is_custom`
-  (`backend/models/library.py:109`, v1.11.0). **As of 1.11.0 `name` and `slug`
-  are unique per `game_type`**, not globally (`models/library.py:35-36`,
-  v1.11.0), so a role-playing system and an `armory/` wargame may share a name.
-  The rename check still compares across both types (`core.py:540-546`), so
+  (`backend/models/library.py:110`, v1.12.0). **As of 1.11.0 `name` and `slug`
+  are unique per `game_type`**, not globally (`models/library.py:36-37`,
+  v1.12.0), so a role-playing system and an `armory/` wargame may share a name.
+  The rename check still compares across both types (`core.py:583-589`), so
   renaming a system to a wargame's name 409s. This supersedes the old "scanner never
   writes `name`" mechanism — the scanner now only skips refreshing `name` from
   the folder when `name_is_custom` is set (`if not system.name_is_custom and
@@ -163,28 +173,28 @@ Applies to both `PATCH /api/systems/{id}` and `PATCH /api/books/{id}`
   matches, so a freshly scanned system is excluded from every metadata filter.
   `genre=` tests the `genres` list, not the legacy `genre` string.
 - **`category` on `GET /api/systems/{id}` is case-SENSITIVE**, unlike every other
-  filter. `core.py:268` (v1.11.0) compares with `==` (`b.category == category`) while
+  filter. `core.py:302` (v1.12.0) compares with `==` (`b.category == category`) while
   `genre` goes through `_has_value`, which lowercases both sides. So
   `category=Core` returns no books and `category=core` returns them. Verified
   against a running instance.
 - **A system's books include books linked onto its shelf**, as of 1.11.0
   (issue #446). `GET /api/systems/{id}` builds `books`, `book_count` and
   `total_page_count` from `book_links.on_shelf` — own books plus linked ones
-  (`core.py:211-212`, v1.11.0) — and `GET /api/systems` adds linked counts to
-  each row (`core.py:91-94`, `:356-359` for children). A linked row carries
+  (`core.py:243-244`, v1.12.0) — and `GET /api/systems` adds linked counts to
+  each row (`core.py:109-112`, `:397-400` for children). A linked row carries
   `is_linked: true` and its home system in `linked_from`. `category` and
   `genre` test a linked book's own values. The automatic cover is picked from
-  own books only (`core.py:230-233`, `:257-260`).
+  own books only (`core.py:263-266`, `:291-294`).
 - **`GET /api/systems` lists wargames too**, as of 1.11.0: `game_type`
-  (`ttrpg` | `wargame`) narrows it, and omitted means both (`core.py:52-58`,
-  `:88-89`, v1.11.0). `systems list --game-type` sends it.
+  (`ttrpg` | `wargame`) narrows it, and omitted means both (`core.py:55-61`,
+  `:106-107`, v1.12.0). `systems list --game-type` sends it.
 - **`GET /api/systems/{id}?include_books=false` returns `books: []`**, as of
   1.8.0, and computes `book_count` / `total_page_count` in SQL without the
   `explicit`, `category` and `genre` filters, so those three have no effect on
-  it (`core.py:222-249`, v1.11.0); with books included the counts follow the
-  filtered list (`:280-281`). The default is `true`. Either way the response
+  it (`core.py:255-283`, v1.12.0); with books included the counts follow the
+  filtered list (`:314-315`). The default is `true`. Either way the response
   carries `scope_path`, null for a system with no books of its own
-  (`core.py:303-318`, v1.11.0): the first `category_depth` segments of an own
+  (`_scope_path`, `core.py:339-359`, v1.12.0): the first `category_depth` segments of an own
   book's folder, so `books/{System}`, `armory/{System}` for a wargame, and
   `books/{Container}/shared-library` for a `parent`, `family`, `publisher` or
   `generic` container, whose own books sit in that folder as of 1.11.0
@@ -197,39 +207,40 @@ Applies to both `PATCH /api/systems/{id}` and `PATCH /api/books/{id}`
 
 ### Tag reads
 
-Read from `backend/routers/tags/` at tag `v1.8.0`; re-read at `v1.9.1`.
+Read from `backend/routers/tags/` at tag `v1.8.0`; re-read at `v1.9.1`; cites
+moved to `v1.12.0`.
 
 - **`GET /api/tags`, `/items` and `/folder-items` refuse guests**, as of 1.8.0:
   all three are `require_not_guest` (`routers/tags/__init__.py:45`, `:66`,
   `:75`).
 - **`GET /api/tags/{internal}/items` pages the directly-tagged items only.**
   `limit` defaults to 100 within 0..500 (0 returns just the summary), with
-  `offset` (`items.py:104-110`). `counts` is per type and `total` their sum,
+  `offset` (`items.py:116-122`). `counts` is per type and `total` their sum,
   which `offset` pages through; one page runs across the types in the order
-  system, book, map, token, audio, model, then by name (`items.py:29`,
-  `:140-153`). `resource_type` narrows counts, items and folders to one type.
+  system, book, map, token, audio, model, then by name (`items.py:30`,
+  `:152-165`). `resource_type` narrows counts, items and folders to one type.
 - **`folders` carries counts, not contents.** Each entry is
-  `{resource_type, path, key, count}` (`items.py:174-181`): `path` is for
+  `{resource_type, path, key, count}` (`items.py:186-193`): `path` is for
   display, `key` addresses the folder. As of 1.9.1 a book folder is left out
   for an account that cannot see its system or any book in it
-  (`items.py:161-173`).
+  (`items.py:173-185`).
 - **`/items` 404s `Tag not found` for a non-admin who can see none of its
   carriers**, as of 1.11.0: no visible item counts and no folder rows, while the
-  tag does carry something (`items.py:76-82`, `:192-195`, v1.11.0). The check
+  tag does carry something (`items.py:79-85`, `:195-198`, v1.12.0). The check
   runs after `resource_type` narrowing but tests carriers of every type, so
   narrowing to a type the tag is not on also 404s instead of returning empty
   counts. An admin gets the empty summary.
 - **`GET /api/tags/{internal}/folder-items` lists one tagged folder.**
   `resource_type` and `folder` (the `key`) are required; `limit` is 1..500,
-  default 100, plus `offset`; it returns `{total, items}` (`items.py:207-234`).
+  default 100, plus `offset`; it returns `{total, items}` (`items.py:223-250`).
   It lists everything beneath the folder, subfolders included, tagged or not.
-  A folder that does not carry the tag is a 404 (`:223-224`).
+  A folder that does not carry the tag is a 404 (`:239-240`).
 - **These counts are per caller; `GET /api/tags`'s are only partly so.**
   `/items` and `/folder-items` drop explicit items for an account that hides
-  them and books or systems the caller cannot access (`items.py:45-56`).
-  `GET /api/tags` counts only books and systems the caller can see
-  (`routers/tags/core.py:91-101`, `services/tag_service/_queries.py:37-45`,
-  v1.9.1) but still counts explicit items, so a `tags list` count can exceed
+  them and books or systems the caller cannot access (`items.py:46-59`,
+  v1.12.0). `GET /api/tags` counts only books and systems the caller can see
+  (`routers/tags/core.py:91-101`, v1.9.1; `services/tag_service/_queries.py:37-54`,
+  v1.12.0) but still counts explicit items, so a `tags list` count can exceed
   its `/items` `total` for an account that hides them.
 
 ### Tag writes
@@ -268,17 +279,17 @@ Verified against v1.5.6, backing `systems update`, `systems batch-update`,
 `systems batch-tag` and `me`.
 
 - **`PATCH /api/systems/{id}` answers `{"status":"ok"}`** and echoes nothing
-  back (`routers/systems/core.py:511`, v1.11.0); a follow-up `GET` is the only way to
+  back (`routers/systems/core.py:554`, v1.12.0); a follow-up `GET` is the only way to
   see the result.
 - **The payload that reaches the row has already had nulls and unknown keys
   removed** (`payload = data.model_dump(exclude_none=True)`,
-  `routers/systems/core.py:494`, v1.11.0): a JSON `null` is dropped rather than
+  `routers/systems/core.py:537`, v1.12.0): a JSON `null` is dropped rather than
   clearing the field, so `""` is the only way to clear a string.
 - **A rename sets `name_is_custom` permanently**
-  (`routers/systems/core.py:549`, v1.11.0), after which the scanner stops re-deriving
+  (`routers/systems/core.py:592`, v1.12.0), after which the scanner stops re-deriving
   the name from the folder (`indexer/systems.py:301`, v1.11.0). Renaming to the system's
   own current value returns before the flag is touched
-  (`routers/systems/core.py:540-541`, v1.11.0), so it stays folder-derived.
+  (`routers/systems/core.py:583-584`, v1.12.0), so it stays folder-derived.
 - **Bulk update is skip-and-continue.** An unresolved id or a validation
   rejection (e.g. a name clash) is reported in `errors` and does not fail the
   rest of the batch. The transaction commits once, only if at least one item
@@ -289,10 +300,10 @@ Verified against v1.5.6, backing `systems update`, `systems batch-update`,
   (`services/bulk_service.py:174-180`, v1.9.1).
 - **`GET /api/auth/me` sets a session cookie as a side effect** when called
   with a bearer token and no existing cookie, reusing that token rather than
-  minting a new one (`routers/auth/core.py:364-367`, v1.11.0) — a bare read has a
+  minting a new one (`routers/auth/core.py:348-351`, v1.12.0) — a bare read has a
   write side effect on the client's cookie jar.
 - **`GET /api/systems/{id}/factions` is not for league guests.** It depends on
-  `require_not_guest` (`routers/systems/__init__.py:121`, v1.11.0), so a guest gets 403;
+  `require_not_guest` (`routers/systems/__init__.py:122`, v1.12.0), so a guest gets 403;
   `armies factions` is their twin. A role-playing system returns an empty `factions` list
   rather than an error (`list_system_factions`, `routers/systems/books.py:459-469`, v1.11.0).
 
@@ -495,10 +506,10 @@ file in `temp/grimoire`.
   only one container level worked — any claim that nesting is unavailable
   describes v1.5.5 and earlier.
 - **`GET /api/systems` hides container children before applying any filter**
-  (`routers/systems/core.py:111-131`, v1.11.0). A filter on metadata only children carry
+  (`routers/systems/core.py:129-154`, v1.12.0). A filter on metadata only children carry
   returns `[]` with exit 0 unless `include_children=true` is also sent.
 - `GET /api/systems/{id}` returns the summary shape plus `books` **and**
-  `children` (`routers/systems/core.py:247`, `:298`, v1.11.0).
+  `children` (`routers/systems/core.py:281`, `:334`, v1.12.0).
 - `Book.category` is assigned in three places: the new-book insert
   (`indexer/_book_records.py:327`, v1.11.0), a re-home, guarded by
   `if existing.game_system_id != system.id` (`indexer/_book_records.py:221-227`),
@@ -519,7 +530,7 @@ As of 1.11.1 a book's `language` is one of a fixed list of 27, stored as the
 lowercase English name (`german`). Any case, an ISO 639 code (`de`, `pt-BR`) or
 the native name (`Deutsch`) resolves to it; anything else is stored as `""`
 without an error, and over 200 characters is a 422 (`models/languages.py`,
-`routers/books/_schemas.py:50,90-93`, v1.11.1).
+`routers/books/_schemas.py:53,93-96`, v1.12.0).
 
 ## Add-ons
 
@@ -879,8 +890,14 @@ Verified against v1.5.6 by reading `backend/routers/maintenance/`, backing
   v1.10.0). Both scope the book portion to what the caller may see, so a
   restricted book's bytes stay out of either total.
 - **`armory_books`**, as of 1.11.0, counts the wargame books and is included
-  in `books`, not added to it (`routers/library/_schemas.py:82-83`,
-  `core.py:164-168`, v1.11.0); it takes the same caller scope.
+  in `books`, not added to it; it takes the same caller scope. As of 1.11.1 it
+  is a copy of `wargame_books`, beside `ttrpg_books`
+  (`routers/library/_schemas.py:84-90`, `core.py:204-215`, v1.12.0).
+- **`maps`, `tokens` and `audio` take the caller's scope too**, as of 1.12.0:
+  rows read from a book shelf (see "Gallery items from book folders") count
+  only where the shelf is visible (`_shelved`, `routers/library/core.py:154-156`,
+  `:218-221`, v1.12.0). The `*_variants` counts and the `*_size_mb` figures for
+  those collections are not narrowed (`:222-245`).
 - **Guests are refused**, as of 1.8.0: the route depends on `require_not_guest`
   (`routers/library/core.py:135`, v1.9.1), since the counts describe the whole library.
 
@@ -947,7 +964,8 @@ Read from `backend/routers/lookups/` at tag `v1.7.1`; route roles re-read at
   by one-time migrations (`migrations/versions/0004_expand_metadata.py`,
   `0006_parent_system_licenses.py`) rather than re-seeded on boot.
 - `create` matches an existing name case-insensitively (`ilike`) and 409s;
-  `genres create` 404s on an unknown `parent_id`; `dice-materials create`
+  `genres create` 404s on an unknown `parent_id`, and as of 1.12.0 reads
+  `""` as no parent (`routers/lookups/core.py:60-64`, v1.12.0); `dice-materials create`
   coalesces a blank or omitted `group` to `"Custom"` (`core.py:278`).
 - Usage is counted by name, case-insensitively. Genres and licenses count
   systems and books; system-families, parent-systems and dice-materials count
@@ -966,16 +984,21 @@ byte-identical to `v1.6.0`.
 - **`POST /api/backups` snapshots the database under a read lock**, so writes are
   held off for its duration, and answers **409** when a backup is already in
   flight (`RuntimeError` → `HTTPException(409)`). An `OSError` becomes a 500.
+  As of 1.12.0 a file that fails partway into the archive raises
+  `IncompleteCopyError`, a `RuntimeError`, so it is a 409 too and the archive
+  is discarded; a file that cannot be opened is still skipped
+  (`services/backup/_archive.py:97-104`, `_os_cache.py:41`, v1.12.0;
+  `routers/backups/core.py:57-59`).
 - **The archive does not contain the library.** It holds the database plus
   `campaign_uploads`, `system_covers`, `audio_covers`, `branding` (as of 1.9.0),
   as of 1.9.1 `character_portraits` and `character_images`, as of 1.10.1
-  `book_covers` and as of 1.11.0 `army_rosters` (`services/backup/_archive.py:40-49`, v1.11.0), and its own manifest names the excludes:
+  `book_covers` and as of 1.11.0 `army_rosters` (`services/backup/_archive.py:41-50`, v1.12.0), and its own manifest names the excludes:
   `library (mounted read-only; back it up separately)`, `thumbnails` and
   `page_cache`, the last two regenerating on demand. So a backup taken before a
   destructive file operation protects the catalogue, not the files.
 - **On PostgreSQL the archive holds no database**, as of 1.11.0: the snapshot
   runs only on SQLite, the manifest's `contents.database` is `null` and its
-  excludes name the database (`_archive.py:138-170`, v1.11.0). `GET /api/backups`
+  excludes name the database (`_archive.py:148-185`, v1.12.0). `GET /api/backups`
   reports it as `includes_database: false` (`routers/backups/core.py:42`).
 - **`PUT /api/backups/settings` refuses API keys**, as of 1.11.0: the route is
   marked `api_keys.EXCLUDED` (`routers/backups/__init__.py:44-45`, v1.11.0), so
@@ -1032,6 +1055,24 @@ tag `v1.7.0`; the upload conflict policy re-read at `v1.8.0`.
   system folder (`folders.py:130-158`, v1.9.1).
 - **A path segment over 255 bytes is a 400**, as of 1.9.1
   (`library_fs/paths.py:27`, v1.9.1).
+- **Grimoire reads through symbolic links and never writes through one**, as
+  of 1.12.0 (upstream #978). A path is resolved with its links followed, so a
+  link to a folder outside the library is no longer a 403 "escapes the library
+  root"; only a `..` that climbs out still is (`safe_join`,
+  `library_fs/paths.py:48-121`, v1.12.0). Any write at or under a link — move,
+  rename, hard delete, upload, replace, folder create, scaffold, markers — is a
+  **409** `read_only` naming the link (`assert_not_linked`, `paths.py:274-292`,
+  called from `assert_writable`, `:257`; `"read_only": 409`,
+  `routers/files/core.py:59`), and move, rename and hard delete also refuse a
+  folder that holds a link anywhere inside (`assert_holds_no_link`,
+  `paths.py:295-311`; `moves.py:595-596`, `:807-808`, `deletes.py:294-295`).
+  A soft delete is unaffected. A link counts as content: the folder contents
+  check answers `has_content: true` for a folder holding one
+  (`deletes.py:456-459`; `routers/files/core.py:467`). `browse` marks
+  such rows `linked`, gives a link's own row `link_target` and `broken_link`,
+  and reports `writable: false` inside a linked folder
+  (`routers/files/core.py:125`, `:229`, `:255-276`; `_schemas.py:59-76`). A
+  broken link to a folder lists as a file.
 - **`DELETE /api/files/folder` is deliberately not implemented in the CLI.** It
   calls the same `fs.delete_path` with the same arguments as
   `POST /api/files/delete` does under `delete_files: true`, and carries no
@@ -1045,9 +1086,9 @@ tag `v1.7.0`; the upload conflict policy re-read at `v1.8.0`.
   links.
 - **Deleting a map leaves each campaign using it a copy**, as of 1.11.0, soft
   or hard, a file or a folder holding maps (`keep_campaign_copies`,
-  `services/campaigns/map_copies.py:263-296`, v1.11.0; called from
+  `services/campaigns/map_copies.py:268-301`, v1.12.0; called from
   `purge_many_references`, `library_fs/references.py:113-119`, and, before the
-  unlink, `_delete_file`, `deletes.py:314`). The copy becomes a campaign upload;
+  unlink, `_delete_file`, `deletes.py:322`). The copy becomes a campaign upload;
   the campaign's map pages are repointed at it with their pins, `[[map:<id>]]`
   embeds become `[[image:<file id>]]`, and the map's resource link is swapped
   for a file resource with the same visibility, shares and category
@@ -1058,22 +1099,24 @@ tag `v1.7.0`; the upload conflict policy re-read at `v1.8.0`.
   `:135-180`). A rescan re-adds a soft-deleted map as a new record and does
   not undo the repointing. `GET /api/files/campaign-map-copies?path=` (admin)
   answers the same plan in advance, per campaign and outcome, deleting
-  nothing (`routers/files/core.py:429-455`, v1.11.0). `outcome` is `copy`, or
+  nothing (`routers/files/core.py:471-497`, v1.12.0). `outcome` is `copy`, or
   why not: `too_large`, `uploads_disabled`, `not_image`, `file_missing`
-  (`routers/files/_schemas.py:185-201`).
+  (`routers/files/_schemas.py:197-213`). As of 1.12.0 `too_large` also counts
+  the campaign's token-editor source art against its total
+  (`campaign_upload_bytes`, `services/campaigns/upload_quota.py:59-66`).
 - **Folder access rules follow the tree too**, as of 1.11.0: a move or rename
   relinks them onto the new path (`folder_access.relink_rules`,
-  `library_fs/moves.py:654`, v1.11.0) and a directory delete purges them
-  (`deletes.py:353`).
+  `library_fs/moves.py:735`, v1.12.0) and a directory delete purges them
+  (`deletes.py:361`).
 - **A move into a system folder no scan has registered keeps a book's system
-  and game type**, as of 1.11.0 (`_relink`, `moves.py:354-368`, v1.11.0):
+  and game type**, as of 1.11.0 (`_relink`, `moves.py:397-411`, v1.12.0):
   both change only when the destination resolves to a known system, so a book
   moved from `books/` into a new `armory/` folder stays a role-playing book on
   its old shelf until a rescan re-homes it. `category` follows the destination
   regardless. A wargame book's factions — moved from or to the armory — are
   replaced by those its new folders name, created as the scanner would; with
   no registered wargame system there they are emptied (`_relink_factions`,
-  `:372-387`).
+  `:436-451`).
 - **428 `confirm_required`** guards a folder that still holds content, until
   `confirm_name` matches the folder's own name. An empty folder, or one holding
   only markers and empty descendants, needs no confirmation.
@@ -1089,13 +1132,13 @@ tag `v1.7.0`; the upload conflict policy re-read at `v1.8.0`.
   `:470-474`).
 - **`upload` with `on_conflict=replace` overwrites an indexed file in place.**
   As of 1.11.0 that is a book (under `books/` or `armory/`), map, token, audio
-  file or model (`_REPLACEABLE`, `services/library_fs/uploads.py:41-48`;
-  `replace_upload`, `:146-202`; `replace_file`, `routers/files/replace.py:30-96`,
+  file or model (`_REPLACEABLE`, `services/library_fs/uploads.py:42-49`,
+  v1.12.0; `replace_upload`, `:151-208`; `replace_file`, `routers/files/replace.py:30-96`,
   v1.11.0); 1.10.x took books only. The target must be a file already indexed
   at that exact path; anything else — a missing file, a path in a collection
   that has no record there — is a **409** `conflict` whose detail names the
   noun (`"There is no indexed map named '…' there to replace"`,
-  `uploads.py:189-191`), so a typo cannot add a second copy. The record keeps
+  `uploads.py:194-196`, v1.12.0), so a typo cannot add a second copy. The record keeps
   its id and everything keyed by it (metadata, tags, bookmarks, favorites,
   campaign links). A book's hash, size, pages, cover and search text are
   rebuilt, the text indexing in the background on `GET /api/scan-status`
@@ -1106,10 +1149,10 @@ tag `v1.7.0`; the upload conflict policy re-read at `v1.8.0`.
   also a **409** `"This book is being re-indexed"` while that same book is, and a
   re-index of other books does not block it (`replace.py:68-77`). A
   `relative_dir` that does not exist is a **404** `not_found` rather than being
-  created (`uploads.py:219-222`, v1.11.0). The response adds `record_id`,
+  created (`uploads.py:229-232`, v1.12.0). The response adds `record_id`,
   `record_type` (`book|map|token|audio|model`, new in 1.11.0) and
   `replaced: true`, which are `null`, `null` and `false` on the other policies
-  (`routers/files/_schemas.py:208-219`, v1.11.0).
+  (`routers/files/_schemas.py:220-231`, v1.12.0).
 - **`upload` is one file per request by design**, so a large import that fails
   partway can report and retry precisely. 8 GiB cap → **413**. The file lands
   under a temporary name and is renamed into place only once fully written.
@@ -1128,17 +1171,17 @@ tag `v1.7.0`; the upload conflict policy re-read at `v1.8.0`.
   of each may exist, recognised only at the top level of `books/`, and `browse`
   reports `singletons_taken` as `{kind: path}`. As of 1.11.0 the armory takes
   the other four but refuses these two with a 400 `invalid`
-  (`_assert_kind_fits_collection`, `library_fs/folders.py:213-227`, v1.11.0).
+  (`_assert_kind_fits_collection`, `library_fs/folders.py:215-229`, v1.12.0).
 - **A folder marker is refused where it would be inert**, as of 1.7.0
   (`library_fs/folders.py`'s `accepts_container_kind` / `accepts_frames_marker`).
   A container kind says "my children are game systems", which only the books
   scanner reads, so it is allowed only inside `books/` — or, as of 1.11.0,
-  `armory/` (`in_book_section`, `library_fs/paths.py:151-153`; message at
-  `folders.py:57-60`, v1.11.0) — at a depth reached through
+  `armory/` (`in_book_section`, `library_fs/paths.py:155-157`; message at
+  `folders.py:57-60`, v1.12.0) — at a depth reached through
   containers alone — one level deeper is a *system* folder, whose children are
   categories. A `shared-library` folder directly under a `parent`, `family`,
   `publisher` or `generic` container is refused too, as of 1.11.0: it is that
-  container's own shelf of books, never a system (`folders.py:429-431`;
+  container's own shelf of books, never a system (`folders.py:437-439`, v1.12.0;
   `SHARED_LIBRARY_FOLDER`, `indexer/constants.py:102-113`, v1.11.0). The frame marker is read only by the `token-frames` walk, so it is
   allowed anywhere under `tokens/` except `tokens/` itself, at any depth and with
   no precedence chain. Anything else is a 400 `invalid`. Both guards cover
@@ -1153,10 +1196,10 @@ tag `v1.7.0`; the upload conflict policy re-read at `v1.8.0`.
   `existing`. As of 1.11.0 an `armory/` system gets the wargame set instead —
   Core, Factions, Rules Updates, Missions, Campaigns, Supplements
   (`WARGAME_SCAFFOLD_CATEGORY_FOLDERS`, `constants.py:66-73`; chosen at
-  `folders.py:523`, v1.11.0).
+  `folders.py:531`, v1.12.0).
 - **`scaffold` takes a system folder, not a container.** As of 1.6.2 the guard is
   `is_category_host` rather than a depth test: under `books/` (or, as of 1.11.0,
-  `armory/`, `folders.py:377-398`), at least one level down, and not itself a
+  `armory/`, `folders.py:385-406`, v1.12.0), at least one level down, and not itself a
   container — a container's children *are* the system
   folders. Anything else is a 400 `invalid`. `browse` answers the same question
   per row and for the browsed folder, as `category_host`, so a caller need not
@@ -1219,8 +1262,11 @@ measured against the running 1.7.0 stack; the list parameters re-read at
   UTC (`media.py:158-162`, v1.9.1).
 - **`q` matches `%`, `_` and `\` literally**, as of 1.11.0: free text, `title:`,
   `filename:`, `artist:`, `album:` and tag matches all go through `contains`
-  (`services/browse/media.py:149-168`, `tag_query.py`, v1.11.0;
-  `services/sql_like.py`). Before, `%` and `_` were wildcards.
+  (`services/browse/media.py:158-177`, v1.12.0; `tag_query.py`, v1.11.0;
+  `services/sql_like.py`). Before, `%` and `_` were wildcards. As of 1.12.0
+  only the first 64 field filters in `q` count, all fields together; the rest
+  are dropped, not searched as text (`MAX_FILTER_TERMS`,
+  `services/search_query.py:150`, `:290-295`, v1.12.0).
 - **`folder` is exact and collection-relative.** It matches only items directly
   in that folder, prefixed with the collection's top-level directory as stored
   (`services/browse/paths.py:101-110`); `""` is the collection root and omitting
@@ -1229,7 +1275,23 @@ measured against the running 1.7.0 stack; the list parameters re-read at
   `folder=battlemaps` returns it and excludes `battlemaps/caves`, while
   `folder=maps/battlemaps` matches nothing and comes back `{"total": 0}` with no
   error. Always pass what `maps get` reports as `folder_path`, never
-  `relative_path`.
+  `relative_path`. **As of 1.12.0 a leading collection name is stripped**, so
+  `folder=maps/battlemaps` matches what `folder=battlemaps` does, and a path
+  starting `books/` or `armory/` names a book shelf folder instead
+  (`media_starts`, `services/browse/paths.py:184-200`, v1.12.0).
+- **An own folder named like a shelf keeps its collection in front**, as of
+  1.12.0. A first segment of `Books`, `Armory`, `Armoury` or the collection's
+  own name (`maps/Maps/`) is reported as `maps/Armory/Keep` rather than
+  `Armory/Keep` — in `folder_path`, `/groups` paths and folder-tag keys, and
+  `--folder` must be sent that way (`own_gallery_key`,
+  `services/browse/paths.py:152-169`, `:172-181`, v1.12.0). Migration `0081`
+  re-keys existing folder-tag rows to match, models included
+  (`migrations/versions/0081_book_folder_media.py:13-17`, `:39-44`). **`models get`
+  was not updated**: it still derives `folder_path` by dropping the first
+  segment (`routers/models/core.py:133-134`, v1.12.0), so for such a folder it
+  disagrees with `/groups` and `--folder`, and its `folder_tags` reads empty.
+  Maps, tokens and audio use `gallery_folder` (`routers/maps/core.py:73`,
+  `tokens/core.py:139`, `audio/core.py:143`).
 - **A grid override is cleared by sending `0`, and only the single PATCH
   honours it.** The validator normalises `0` to `None` (`round(v, 2) or None`),
   which `exclude_none=True` would swallow; `update_map` re-applies the clear
@@ -1285,7 +1347,7 @@ measured against the running 1.7.0 stack; the list parameters re-read at
 - **`GET /api/maps/index` is the rail for the sorted list**, as of 1.11.0: one
   entry `{key, label, count, offset}` per run of items sharing a first letter
   (`sort=name`) or an added month (`sort=added_at`). Any other sort answers
-  `[]` (`INDEXED_SORTS`, `services/browse/media.py:44`, `:276-333`, v1.11.0).
+  `[]` (`INDEXED_SORTS`, `services/browse/media.py:46`, `:296-353`, v1.12.0).
   Digits and punctuation share `#`; undated items form a last run with an empty
   label; `offset` is the entry's position in the list for the same filters. It
   takes the list's filters but not `limit`/`offset`. `models`, `tokens` and
@@ -1402,6 +1464,49 @@ hold unchanged on both; only the differences are recorded here.
   `SystemCoverSourceIn` does (`routers/audio/_schemas.py:121-140`), so the two
   `from-source` verbs behave identically, 422 included.
 
+### Gallery items from book folders
+
+Read from `backend/services/media/` and the media routers at `v1.12.0`.
+
+As of 1.12.0 the admin setting `book_folder_media_in_galleries` (default off,
+env-lockable; `services/app_settings.py:76`, `routers/settings/_update.py:230-235`,
+v1.12.0) reads maps, tokens and audio inside system folders under `books/` and
+`armory/` into those galleries as well as the shelf (upstream #1008). No CLI
+command sets it. With it on:
+
+- **Such a row carries `source_system_id`** on `maps|tokens|audio get`, null for
+  the collection's own files, and its `folder_path` is the whole shelf path,
+  `books/D&D 5e/Maps` (`gallery_folder`, `services/browse/paths.py:222-231`;
+  `routers/maps/core.py:185`, `tokens/core.py:161`, `audio/core.py:150`).
+- **It answers to the shelf's access rules**, for every role but admin: the
+  book's, when a book row holds the same file, else the system, category and
+  folder rules it was read under (`services/media/book_folders.py:1-21`,
+  `can_read`, `:136-140`). Hidden is a 404 on `get` and on every write —
+  update, VTT authoring, audio cover (`services/media/access.py:41-47`,
+  `assert_shelf_readable`, `:54-63`; `routers/maps/core.py:593`, `:661`,
+  `tokens/core.py:251`, `audio/core.py:246`, `audio/covers.py:56`). In
+  `batch-update` and `batch-tag` it is a not-found entry in `errors`, so exit 3
+  (`shelf_scope`, `access.py:66-73`; `services/bulk_service.py:84-91`).
+- **An explicit system or book hides it** from anyone with explicit content
+  off, admins included: a 403 on `get` (`access.py:48-51`).
+- **Every read narrows to what the caller can see**: lists, `/groups`,
+  `/index` (`services/browse/media.py:192`), search
+  (`routers/search/_helpers.py:370`), tags (`routers/tags/items.py:55-56`,
+  `services/tag_service/_queries.py:52`), stats (see "Library statistics") and
+  folder or tag archive downloads (`routers/downloads/_helpers.py:405`, `:558`).
+- **Campaign links follow the shelf.** Adding one the caller cannot see is a
+  404 on single add and skipped by bulk and `create`
+  (`can_link_resource`, `routers/campaigns/_helpers.py:391-392`;
+  `resources.py:161-162`, `:225-226`; `core.py:210-211`); one on a shelf that
+  is not open is clamped to `gm` (`_helpers.py:364-367`); and `get` and
+  `resources list` drop it for a viewer who cannot see it (`core.py:276`,
+  `resources.py:146`).
+- **A move carries the shelf.** A moved row takes the system and category of
+  its new folder, or none outside `books/` and `armory/`
+  (`_relink_source`, `services/library_fs/moves.py:418-434`); moving or
+  deleting a book folder moves or purges the gallery folder-tag rows keyed
+  under its path (`moves.py:740-746`, `deletes.py:364-373`).
+
 ## Search
 
 Read from `backend/routers/search/core.py`, `backend/routers/search/_books.py`,
@@ -1428,9 +1533,11 @@ so a book matching by title *and* by page text is counted twice.
   (`:104-115`).
 - **`q` is at most 500 characters**, else 422, and only the first 64 terms reach
   the full-text index; the rest are dropped silently (`MAX_QUERY_LENGTH`,
-  `MAX_FTS_TERMS`, `services/search_query.py:145-146`, `:175`;
-  `routers/search/core.py:33`, v1.11.0). A query the database still cannot run
-  is a 400 `Search query is too complex` (`core.py:90-95`).
+  `MAX_FTS_TERMS`, `services/search_query.py:145-146`, `:179`;
+  `routers/search/core.py:33`, v1.12.0). A query the database still cannot run
+  is a 400 `Search query is too complex` (`core.py:90-95`). As of 1.12.0 only
+  the first 64 field filters count, all fields together; the rest are dropped,
+  not searched as text (`MAX_FILTER_TERMS`, `search_query.py:150`, `:290-295`).
 - **`%` and `_` match literally** in metadata filters and bare text as of
   1.11.0 (`services/sql_like.py`, v1.11.0); before, they were LIKE wildcards.
 - **`limit` bounds `results` alone.** `book_matches` is capped at
@@ -1441,8 +1548,8 @@ so a book matching by title *and* by page text is counted twice.
   v1.10.2). Before 1.10.2 it had no lower bound and reached SQLite as a bare
   `LIMIT :limit`, so `-1` meant unlimited; the CLI guards both with
   `OptionHelpers.Range(1, 200)`.
-- **Control characters in `q` are read as spaces** (`services/search_query.py:257-269`,
-  v1.11.0); a NUL used to end the FTS5 query early.
+- **Control characters in `q` are read as spaces** (`services/search_query.py:261-273`,
+  v1.12.0); a NUL used to end the FTS5 query early.
 - **An unrecognised `field:` prefix is not an error.** It falls through to
   free text and is searched literally, because a colon is ordinary
   punctuation in a title. `q=titel:dsa` answers 200 with every array empty
@@ -1515,6 +1622,10 @@ the running 1.6.2 stack.
   `differences`, `items`, `page_count_min`, `resource_type` and
   `suggested_parent_id`. So nothing exposes the copyable set, and the only way to
   learn it is the 400 from `/merge-metadata`, which lists it.
+- **`/dismiss` takes 2 to 500 `member_ids` and a `note` of at most 2000
+  characters**, as of 1.12.0; past either is a 422. Every pair among the members
+  is recorded (`MAX_DISMISS_MEMBERS`, `routers/duplicates/_schemas.py:281-289`,
+  v1.12.0).
 - **`/unlink` with neither `ids` nor `parent_id` is a silent no-op**, answering
   `200 {"unlinked": []}`. `parent_id` wins when both are given.
 - **`variant_label` is trimmed to 120 characters silently**
@@ -1613,7 +1724,14 @@ Read from `backend/routers/downloads/` at tag `v1.7.1`, and verified against the
 - `library_folder` is admin-only, checked inside the handler rather than on the
   route, and reads a folder as it sits on disk — including files the scanner
   never indexed, unfiltered by book visibility, because nothing in it resolves
-  through a book row (`core.py:131-141`).
+  through a book row (`core.py:131-141`). As of 1.12.0 it follows linked
+  folders, and any scope may include a file reached through a link in the
+  library (`library_links.walk`, `routers/downloads/_helpers.py:488`;
+  `_safe_filepath`, `:39-62`, v1.12.0).
+- **`map_folder`, `token_folder` and `audio_folder` take the gallery's folder
+  name**, as of 1.12.0: what `get` reports as `folder_path`, subfolders
+  included, so a book shelf folder is its whole path (`_files_for_gallery_folder`,
+  `routers/downloads/_helpers.py:394-418`, v1.12.0).
 - `_archive_response` checks the files list **before** the format, so an empty
   scope answers 404 even when `fmt` is invalid too — an unsupported format only
   surfaces as its own 400 against a scope that resolves to at least one file
@@ -1656,6 +1774,13 @@ Read from `backend/routers/campaigns/` at tag `v1.7.2`, and verified against the
   campaign command carries a role tag. The upload route's description says "GM
   or admin role required" (`__init__.py:539`, v1.10.0); the handler calls
   `assert_can_manage` (`uploads.py:615`, v1.9.1), so it is owner only.
+- **The campaign storage total counts token-editor source art**, as of 1.12.0:
+  `campaign_upload_bytes` adds the device art kept with member, owner and
+  file tokens to the files' sizes, so `files upload` and `images upload` can
+  413 "Campaign upload storage limit reached" sooner than the files alone
+  suggest. A write that does not grow the campaign always passes. Admins are
+  exempt (`services/campaigns/upload_quota.py:36-84`;
+  `routers/campaigns/uploads.py:692-693`, `:779-780`, v1.12.0).
 - `create` checks roles itself (`core.py:154-157`, v1.10.0): guests are refused, and
   `is_gm_campaign: true` needs gm or admin.
 - **`GET /campaigns/{id}` hides guest codes from everyone but the owner's
@@ -1689,49 +1814,49 @@ Read from `backend/routers/campaigns/` at tag `v1.7.2`, and verified against the
   link (`resources.py:300-302`), so the upload stays on disk.
 - **Delete removes its files**, as of 1.11.1: `delete_campaign` queues the
   banner, uploads and members' uploads for removal once the delete commits
-  (`core.py:407`, v1.11.1); removing a member or guest does the same for their
+  (`core.py:408`, v1.12.0); removing a member or guest does the same for their
   uploads (`members.py:161`, `guests.py:172`, v1.11.1). Before 1.11.1 the rows
   went and the files stayed under `campaign_uploads/`.
 - **Deleting a parent campaign keeps its children**, as of 1.11.0:
-  `delete_campaign` calls `detach_child_campaigns` (`core.py:406`, v1.11.0), which
+  `delete_campaign` calls `detach_child_campaigns` (`core.py:410`, v1.12.0), which
   nulls `parent_campaign_id` on every child (`services/campaigns/user_data.py:279-290`).
   Before 1.11.0 the foreign key failed and the delete was a 500.
 - **A parent must be another campaign of the owner's**, as of 1.11.0.
-  `check_parent_campaign` (`_helpers.py:255-272`, v1.11.0) answers 404 for any
+  `check_parent_campaign` (`_helpers.py:262-279`, v1.12.0) answers 404 for any
   id that is not one of the owner's campaigns, so ids cannot be probed, and 400
   for the campaign itself. `create` checks every non-empty value
-  (`core.py:175`); `update` only a value that changes the parent
-  (`core.py:307-309`), so an existing bad link can be saved around.
+  (`core.py:177`, v1.12.0); `update` only a value that changes the parent
+  (`core.py:309-311`), so an existing bad link can be saved around.
 - **Names are trimmed and bounded**, as of 1.11.0: `CampaignCreate.name` and
-  `CampaignUpdate.name` are `Name` (`_schemas.py:38,51`, v1.11.0;
+  `CampaignUpdate.name` are `Name` (`_schemas.py:43,56`, v1.12.0;
   `routers/_names.py`), so a blank name or one over 255 characters is a 422.
 - **A locked campaign refuses every write under `/campaigns/{id}/`**, as of
   1.11.0. `require_writable_campaign` is a router dependency
-  (`__init__.py:201-205`, v1.11.0; `_writable.py:55-81`): for the owner and
+  (`__init__.py:206-210`, v1.12.0; `_writable.py:55-81`): for the owner and
   accepted members it answers 403 while the owner's campaign access is disabled
   and 409 while the campaign is archived, on any POST, PUT, PATCH or DELETE.
   Before 1.11.0 member-level writes — wiki update, delete and reorder,
   availability, member art, token and sheet — checked only the archive. The
   exceptions are marked `writable_while`: archive/unarchive and delete run while
-  archived (`core.py:352,383`); member status runs while access is disabled and
+  archived (`core.py:354,385`, v1.12.0); member status runs while access is disabled and
   then allows only a pure decline (`members.py:63`, `:75-83`); member remove
   always runs and re-checks only the owner removing someone else
-  (`members.py:130`, `:145`); wiki hide/unhide always run (`wiki.py:550,588`),
-  though as of 1.11.1 unhide 403s a non-member (`wiki.py:606-608`, v1.11.1).
+  (`members.py:130`, `:145`); wiki hide/unhide always run (`wiki.py:554,592`,
+  v1.12.0), though as of 1.11.1 unhide 403s a non-member (`wiki.py:610-612`).
 - **Sharing with an unknown user id is a 400**, as of 1.11.0:
-  `require_known_users` (`_helpers.py:233-245`, v1.11.0) answers "Can't share
+  `require_known_users` (`_helpers.py:240-252`, v1.12.0) answers "Can't share
   with a user who doesn't exist" before anything is kept. It guards resource
-  shares (`resources.py:108`, so one bad id fails all of `resources bulk`),
-  resources sent with `create` (`core.py:223`; the campaign is only flushed, so
-  it is not created either) and wiki share lists (`wiki.py:277`).
+  shares (`resources.py:112`, v1.12.0, so one bad id fails all of `resources
+  bulk`), resources sent with `create` (`core.py:225`; the campaign is only
+  flushed, so it is not created either) and wiki share lists (`wiki.py:281`).
 - **A file is also readable as a map page's picture**, as of 1.11.0:
   `can_read_campaign_file` falls back to `_shown_on_readable_map_page`
-  (`uploads.py:801-847`, v1.11.0), so a gm or unlinked file is readable by
+  (`_file_access.py:40`, `:76-87`, v1.12.0), so a gm or unlinked file is readable by
   anyone who can read a map page whose `map_file_id` it is. Removing a file
   resource deletes the file (`resources.py:309-310`), and such a page then
   resolves to `missing` (`_wiki_maps.py:145-153`).
 - **Deleting a library map moves campaigns onto a copy**, as of 1.11.0
-  (`services/campaigns/map_copies.py:214-296`, v1.11.0): each campaign using it
+  (`services/campaigns/map_copies.py:218-301`, v1.12.0): each campaign using it
   gets the file as a new upload. A `map` resource link is replaced by a `file`
   link — new link id, same visibility, shares and category; map pages switch to
   `map_file_id`; `[[map:<id>]]` embeds become `[[image:<file-id>]]`. The copy is
@@ -1758,8 +1883,8 @@ at tag `v1.8.0`; starred items verified against the 1.8.0 stack. Backs
   refuses `hide` with a 409 (`wiki.py:262-330`, `:519-554`, v1.9.1).
 - **Locked campaigns refuse create, update, delete and reorder**: 409 while
   archived, 403 while the owner's campaign access is disabled (see
-  `## Campaigns`); hide and unhide still work (`wiki.py:550,588`, v1.11.0).
-- **`page_type` takes `map`**, as of 1.11.0 (`wiki.py:64`, v1.11.0). `map_id` /
+  `## Campaigns`); hide and unhide still work (`wiki.py:554,592`, v1.12.0).
+- **`page_type` takes `map`**, as of 1.11.0 (`wiki.py:65`, v1.12.0). `map_id` /
   `map_file_id` set the picture of a map page only and are ignored on any other
   type; choosing one clears the other (`_wiki_maps.py:89-119`). Deleting a page
   unlinks the map pins pointing at it if it was `group`, otherwise keeps them as
@@ -1790,7 +1915,7 @@ at tag `v1.8.0`; starred items verified against the 1.8.0 stack. Backs
   picture, 0 to 1 (`_schemas.py:232-259`). GM pins are left out of backlinks
   (`_wiki_maps.py:220-245`).
 - **A title holding `|`, `[`, `]` or a line break is a 400**, as of 1.11.0
-  (`check_page_title`, `_wiki_helpers.py:28-33`; `wiki.py:309,382`, v1.11.0).
+  (`check_page_title`, `_wiki_helpers.py:28-33`; `wiki.py:313,386`, v1.12.0).
   Update checks only a changed title, so an older page keeps saving.
 - **Saving re-parses the body.\*** An unknown *unpinned* `[[Title]]` (including
   `[[Title|label]]`) creates an empty stub page, authored by the saver, with the
@@ -1808,21 +1933,23 @@ at tag `v1.8.0`; starred items verified against the 1.8.0 stack. Backs
 - **A rename rewrites inbound `[[Old Title]]` links** in other pages
   (`rewrite_inbound_titles`). As of 1.11.0 fenced code is left untouched, and a
   page where the rewrite would re-pair the GM's `||` markers keeps its old link
-  text (`_wiki_helpers.py:310-322`, v1.11.0).
+  text (`_wiki_helpers.py:401-413`, v1.12.0).
 - **Delete moves children up to the deleted page's parent**, and an unknown page
   id is a silent 204 (`wiki.py:467-516`, v1.9.1).
-- **`||text||` belongs to the campaign owner** (`_helpers.py:14-63`, v1.10.0). `get`
+- **`||text||` belongs to the campaign owner** (`_helpers.py:15-64`, v1.12.0). `get`
   strips it for anyone else, leaving no marker; a non-owner's `||…||` is stored
   as literal text; a non-owner's save re-weaves stored secrets by position
-  (`merge_gm_secrets`, `:83`). As of 1.11.0 a `|` after a backslash is never a
-  marker (`_helpers.py:22`, v1.11.0); markers pair inside a code fence first,
-  then in prose, and a leftover single `||` stays literal (`:35-70`). A
-  non-owner's save whose fences would re-cut the stored secrets is a 400
-  (`:207-217`).
+  (`merge_gm_secrets`, `:84`). A secret whose surrounding text was rewritten on
+  both sides is appended at the end; as of 1.12.0 so is one inside a changed
+  stretch too large to compare character by character (`:162-165`, v1.12.0).
+  As of 1.11.0 a `|` after a backslash is never a marker (`_helpers.py:23`);
+  markers pair inside a code fence first, then in prose, and a leftover single
+  `||` stays literal (`:36-71`). A non-owner's save whose fences would re-cut
+  the stored secrets is a 400 (`:214-224`).
 - **Search is a plain case-insensitive substring** over title and body; hidden
   pages are excluded, and non-owners do not match on secret text
   (`wiki.py:579-618`, v1.9.1). As of 1.11.0 `%`, `_` and `\` match literally
-  for everyone (`contains`, `wiki.py:621-626`, v1.11.0; `services/sql_like.py`).
+  for everyone (`contains`, `wiki.py:627-632`, v1.12.0; `services/sql_like.py`).
 - **Reorder re-deals only the slots of pages the caller can edit**; unknown,
   invisible and read-only ids are dropped and keep their slots
   (`wiki.py:100-167`, v1.9.1).
@@ -1858,19 +1985,28 @@ Read from `backend/routers/campaigns/schedule.py`, `calendar.py` and
   call undoes the first. It flips the caller's own row and copies that value
   to the rest; a caller with no row for the date is first recorded as
   available (`schedule.py:306-330`, v1.10.0). As of 1.11.1 it admits the owner
-  only (`schedule.py:361-363`, v1.11.1); before, any admin too.
+  only (`schedule.py:392-394`, v1.12.0); before, any admin too.
 - **`availability` `user_id` sets another member's row.**
   `AvailabilityUpdate.user_id` is `Optional[str]` (`_schemas.py:181`, v1.9.1);
   the owner or any admin may name another user, anyone else is a 403
   (`schedule.py:242-248`, v1.10.0). As of 1.11.1 a user who is neither the
-  owner nor an accepted member is a 404 (`schedule.py:305-308`, v1.11.1).
+  owner nor an accepted member is a 404 (`schedule.py:336-339`, v1.12.0).
+- **`frequency: rotation`**, new in 1.12.0, takes `rotation`, one weekday list
+  per week of a 2-4 week cycle, and `rotation_reference`, a date in the cycle's
+  first week, defaulting to the day it is saved. A week may be empty; a cycle
+  with no session day, a week count outside 2-4 or a day outside 0-6 is a 400.
+  `days` is overwritten with the union of the weeks
+  (`routers/campaigns/schedule.py:69-82`, `:174-177`, `:215-219`;
+  `_rotation_sessions`, `services/campaigns/schedule.py:143-176`, v1.12.0).
 - **Calendar subscription is session only.** The three
   `/calendar/subscription` routes carry `x-api-key-access: none`; minting
   also needs `BASE_URL` (400 otherwise).
 - **The token feeds are not wrapped.** `/calendar/{token}/all.ics` and
   `/calendar/{token}/{campaign_id}.ics` authenticate by the token in the path
   for calendar apps; `subscription` returns their URLs, and
-  `{id}/calendar.ics` serves the same events to an authenticated caller.
+  `{id}/calendar.ics` serves the same events to an authenticated caller. As of
+  1.12.0 a guest's feed URL 404s once guest access is off or their invite is
+  gone, as their session does (`calendar.py:200-204`, v1.12.0).
 
 ## GM screen
 
@@ -1917,42 +2053,42 @@ Cites are relative to `backend/`; `A/` is `routers/armies/`, `L/` is
   route depends on `require_wargame_access` (`A/__init__.py:36`,
   `L/__init__.py:42`): full accounts and league guests pass, a campaign guest gets
   403 (`auth.py:523-526`, v1.11.0). Only `POST /leagues` (`L/core.py:48`) and the
-  three `/armies/publication-links` routes (`A/core.py:254,263,280`) need
+  three `/armies/publication-links` routes (`A/core.py:260,269,286`, v1.12.0) need
   `require_gm_or_admin` (`auth.py:468-473`, v1.11.0).
 - **Army access is owner, admin, or a league-mate of a registered army.** A
   viewer who may not see it gets 404 "Army not found"; only the owner or an admin
   may change it, else 403 (`A/_helpers.py:24-60`, v1.11.0). An army only past
   games reference is no longer viewable by league members.
 - **`armies list` is the caller's own armies**, admins included
-  (`A/core.py:29-40`, v1.11.0).
+  (`A/core.py:30-41`, v1.12.0).
 - **`create`/`update` check the system and faction** (`A/_helpers.py:63-90`,
   v1.11.0): a faction outside the library, a faction of another system, or a
   system that is not a visible wargame is a 400; a faction alone sets the system;
   `""` clears either. At most 500 units, each named (`services/armies/manual.py:60-84`, v1.11.0).
 - **`update` is partial.** A different `game_system_id` without `faction_id`
-  clears the faction (`A/core.py:139-145`, v1.11.0). `units` replaces a hand-built army's whole
+  clears the faction (`A/core.py:145-151`, v1.12.0). `units` replaces a hand-built army's whole
   list (omitted unit ids get new uuids, old progress entries stay) and is a 400 on
-  an imported army (`A/core.py:155-160`, v1.11.0).
+  an imported army (`A/core.py:161-166`, v1.12.0).
 - **`import` sniffs content, not the extension**: `PK` is a zip needing a `.ros`
   member, anything else is XML (`services/armies/battlescribe.py:63-95`, v1.11.0).
-  Over 20 MiB is a 413 (`A/core.py:77-79`, v1.11.0); a non-roster is a 400. System and faction
+  Over 20 MiB is a 413 (`A/core.py:83-85`, v1.12.0); a non-roster is a 400. System and faction
   are matched by name on a best effort, otherwise null
   (`services/armies/matching.py:16-55`, v1.11.0).
 - **`progress` replaces the unit's whole entry** (omitted fields reset to
   `0`, `[]`, `""`) and does not check the unit id; it is truncated to 64
-  characters (`A/core.py:176-181`, v1.11.0). Unit ids are
+  characters (`A/core.py:182-187`, v1.12.0). Unit ids are
   `data.forces[].units[].id`, recursively.
 - **`export --format roster` is a 404 for a hand-built army**
-  (`A/core.py:210-221`, v1.11.0). Both formats send `Content-Disposition`.
+  (`A/core.py:216-227`, v1.12.0). Both formats send `Content-Disposition`.
 - **`delete` un-registers the army and blanks it in past games**; the games stay
   (`ondelete="SET NULL"`, `models/leagues.py:83-85,147-154`, v1.11.0).
 - **`publications` gives a league guest empty `suggestions`**
   (`services/armies/links.py:109-136`, v1.11.0).
 - **`publication-links set` is a global upsert**, keyed on `system_name`
   (trimmed, lower-cased) plus `publication`, shared by every army that cites it;
-  an unseen book is a 404 (`A/core.py:262-271`, `services/armies/links.py:155-174`, v1.11.0).
+  an unseen book is a 404 (`A/core.py:268-277`, v1.12.0; `services/armies/links.py:155-174`, v1.11.0).
   `remove` takes query params and is 204 even when no link existed
-  (`A/core.py:277-286`, `services/armies/links.py:177-181`, v1.11.0). `books` lists
+  (`A/core.py:283-292`, v1.12.0; `services/armies/links.py:177-181`, v1.11.0). `books` lists
   wargame books only, at most 10 (`services/armies/links.py:139-152`, v1.11.0).
 - **Names are stripped and a blank is a 422; `""` ids are read as null**
   (`routers/_names.py:15-22`, v1.11.0).

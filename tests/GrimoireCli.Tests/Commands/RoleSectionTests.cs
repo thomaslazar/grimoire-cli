@@ -63,6 +63,7 @@ public class RoleSectionTests
     [InlineData("update")]
     [InlineData("batch-update")]
     [InlineData("batch-tag")]
+    [InlineData("delete")]
     [InlineData("books folders set")]
     [InlineData("books folders delete")]
     public void SystemsWriteCommandHasTheGmOrAdminRoleSection(string subcommand)
