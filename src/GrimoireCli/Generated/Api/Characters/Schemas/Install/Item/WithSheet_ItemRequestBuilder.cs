@@ -22,7 +22,7 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas.Install.Item
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public WithSheet_ItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/characters/schemas/install/{sheet_id}", pathParameters)
+        public WithSheet_ItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/characters/schemas/install/{sheet_id}{?server_wide*}", pathParameters)
         {
         }
         /// <summary>
@@ -30,11 +30,11 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas.Install.Item
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public WithSheet_ItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/characters/schemas/install/{sheet_id}", rawUrl)
+        public WithSheet_ItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/characters/schemas/install/{sheet_id}{?server_wide*}", rawUrl)
         {
         }
         /// <summary>
-        /// Install one sheet from the catalogue into this user&apos;s account.
+        /// Install one sheet from the catalogue into this user&apos;s account, or everyone&apos;s.
         /// </summary>
         /// <returns>A <see cref="global::GrimoireCli.Generated.Models.SchemaDetail"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -42,11 +42,11 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas.Install.Item
         /// <exception cref="global::GrimoireCli.Generated.Models.HTTPValidationError">When receiving a 422 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::GrimoireCli.Generated.Models.SchemaDetail?> PostAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::GrimoireCli.Generated.Models.SchemaDetail?> PostAsync(Action<RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.Install.Item.WithSheet_ItemRequestBuilder.WithSheet_ItemRequestBuilderPostQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::GrimoireCli.Generated.Models.SchemaDetail> PostAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::GrimoireCli.Generated.Models.SchemaDetail> PostAsync(Action<RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.Install.Item.WithSheet_ItemRequestBuilder.WithSheet_ItemRequestBuilderPostQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToPostRequestInformation(requestConfiguration);
@@ -57,17 +57,17 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas.Install.Item
             return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.SchemaDetail>(requestInfo, global::GrimoireCli.Generated.Models.SchemaDetail.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Install one sheet from the catalogue into this user&apos;s account.
+        /// Install one sheet from the catalogue into this user&apos;s account, or everyone&apos;s.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(Action<RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.Install.Item.WithSheet_ItemRequestBuilder.WithSheet_ItemRequestBuilderPostQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(Action<RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.Install.Item.WithSheet_ItemRequestBuilder.WithSheet_ItemRequestBuilderPostQueryParameters>> requestConfiguration = default)
         {
 #endif
             var requestInfo = new RequestInformation(Method.POST, UrlTemplate, PathParameters);
@@ -85,11 +85,21 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas.Install.Item
             return new global::GrimoireCli.Generated.Api.Characters.Schemas.Install.Item.WithSheet_ItemRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
+        /// Install one sheet from the catalogue into this user&apos;s account, or everyone&apos;s.
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class WithSheet_ItemRequestBuilderPostQueryParameters 
+        {
+            /// <summary>Install for every account (admin)</summary>
+            [QueryParameter("server_wide")]
+            public bool? ServerWide { get; set; }
+        }
+        /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class WithSheet_ItemRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class WithSheet_ItemRequestBuilderPostRequestConfiguration : RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.Install.Item.WithSheet_ItemRequestBuilder.WithSheet_ItemRequestBuilderPostQueryParameters>
         {
         }
     }

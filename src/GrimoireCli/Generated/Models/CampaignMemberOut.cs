@@ -119,6 +119,14 @@ namespace GrimoireCli.Generated.Models
 #else
         public global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_status Status { get; set; }
 #endif
+        /// <summary>The token_editable property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_token_editable? TokenEditable { get; set; }
+#nullable restore
+#else
+        public global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_token_editable TokenEditable { get; set; }
+#endif
         /// <summary>The user_id property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -173,6 +181,7 @@ namespace GrimoireCli.Generated.Models
                 { "is_guest", n => { IsGuest = n.GetObjectValue<global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_is_guest>(global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_is_guest.CreateFromDiscriminatorValue); } },
                 { "is_owner", n => { IsOwner = n.GetObjectValue<global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_is_owner>(global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_is_owner.CreateFromDiscriminatorValue); } },
                 { "status", n => { Status = n.GetObjectValue<global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_status>(global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_status.CreateFromDiscriminatorValue); } },
+                { "token_editable", n => { TokenEditable = n.GetObjectValue<global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_token_editable>(global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_token_editable.CreateFromDiscriminatorValue); } },
                 { "user_id", n => { UserId = n.GetStringValue(); } },
                 { "username", n => { Username = n.GetStringValue(); } },
             };
@@ -197,6 +206,7 @@ namespace GrimoireCli.Generated.Models
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_is_guest>("is_guest", IsGuest);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_is_owner>("is_owner", IsOwner);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_status>("status", Status);
+            writer.WriteObjectValue<global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_token_editable>("token_editable", TokenEditable);
             writer.WriteStringValue("user_id", UserId);
             writer.WriteStringValue("username", Username);
             writer.WriteAdditionalData(AdditionalData);
@@ -1046,6 +1056,68 @@ namespace GrimoireCli.Generated.Models
                 }
                 else {
                     writer.WriteObjectValue<global::GrimoireCli.Generated.Models.CampaignMemberOut_statusMember1>(null, CampaignMemberOutStatusMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="bool"/>, <see cref="global::GrimoireCli.Generated.Models.CampaignMemberOut_token_editableMember1"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class CampaignMemberOut_token_editable : IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Composed type representation for type <see cref="bool"/></summary>
+            public bool? Boolean { get; set; }
+            /// <summary>Composed type representation for type <see cref="global::GrimoireCli.Generated.Models.CampaignMemberOut_token_editableMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::GrimoireCli.Generated.Models.CampaignMemberOut_token_editableMember1? CampaignMemberOutTokenEditableMember1 { get; set; }
+#nullable restore
+#else
+            public global::GrimoireCli.Generated.Models.CampaignMemberOut_token_editableMember1 CampaignMemberOutTokenEditableMember1 { get; set; }
+#endif
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_token_editable"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_token_editable CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::GrimoireCli.Generated.Models.CampaignMemberOut.CampaignMemberOut_token_editable();
+                if(parseNode.GetBoolValue() is bool booleanValue)
+                {
+                    result.Boolean = booleanValue;
+                }
+                else {
+                    result.CampaignMemberOutTokenEditableMember1 = new global::GrimoireCli.Generated.Models.CampaignMemberOut_token_editableMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(CampaignMemberOutTokenEditableMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(CampaignMemberOutTokenEditableMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(Boolean != null)
+                {
+                    writer.WriteBoolValue(null, Boolean);
+                }
+                else {
+                    writer.WriteObjectValue<global::GrimoireCli.Generated.Models.CampaignMemberOut_token_editableMember1>(null, CampaignMemberOutTokenEditableMember1);
                 }
             }
         }

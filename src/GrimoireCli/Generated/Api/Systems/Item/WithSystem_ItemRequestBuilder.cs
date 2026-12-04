@@ -4,6 +4,7 @@ using GrimoireCli.Generated.Api.Systems.Item.BookFacets;
 using GrimoireCli.Generated.Api.Systems.Item.BookFolders;
 using GrimoireCli.Generated.Api.Systems.Item.BookGroups;
 using GrimoireCli.Generated.Api.Systems.Item.Books;
+using GrimoireCli.Generated.Api.Systems.Item.Compendium;
 using GrimoireCli.Generated.Api.Systems.Item.Cover;
 using GrimoireCli.Generated.Api.Systems.Item.Factions;
 using GrimoireCli.Generated.Api.Systems.Item.MetadataFetch;
@@ -46,6 +47,11 @@ namespace GrimoireCli.Generated.Api.Systems.Item
         {
             get => new global::GrimoireCli.Generated.Api.Systems.Item.Books.BooksRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The compendium property</summary>
+        public global::GrimoireCli.Generated.Api.Systems.Item.Compendium.CompendiumRequestBuilder Compendium
+        {
+            get => new global::GrimoireCli.Generated.Api.Systems.Item.Compendium.CompendiumRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The cover property</summary>
         public global::GrimoireCli.Generated.Api.Systems.Item.Cover.CoverRequestBuilder Cover
         {
@@ -86,6 +92,29 @@ namespace GrimoireCli.Generated.Api.Systems.Item
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
         public WithSystem_ItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/systems/{system_id}{?book_order*,book_sort*,category*,explicit*,genre*,include_books*}", rawUrl)
         {
+        }
+        /// <summary>
+        /// Deletes a system holding no books, no other systems and no campaigns, with its metadata, cover, tags and links. 409 naming what is left otherwise. A system whose folder is still in the library is registered again by the next scan. GM or admin role required.
+        /// </summary>
+        /// <returns>A <see cref="global::GrimoireCli.Generated.Models.Backend__routers__systems___schemas__StatusResponse"/></returns>
+        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::GrimoireCli.Generated.Models.HTTPValidationError">When receiving a 422 status code</exception>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public async Task<global::GrimoireCli.Generated.Models.Backend__routers__systems___schemas__StatusResponse?> DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#nullable restore
+#else
+        public async Task<global::GrimoireCli.Generated.Models.Backend__routers__systems___schemas__StatusResponse> DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#endif
+            var requestInfo = ToDeleteRequestInformation(requestConfiguration);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "422", global::GrimoireCli.Generated.Models.HTTPValidationError.CreateFromDiscriminatorValue },
+            };
+            return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.Backend__routers__systems___schemas__StatusResponse>(requestInfo, global::GrimoireCli.Generated.Models.Backend__routers__systems___schemas__StatusResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Returns full details for a game system including all associated books grouped by category. For a container folder, `children` holds the systems nested inside it.
@@ -136,6 +165,25 @@ namespace GrimoireCli.Generated.Api.Systems.Item
             return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.Backend__routers__systems___schemas__StatusResponse>(requestInfo, global::GrimoireCli.Generated.Models.Backend__routers__systems___schemas__StatusResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
+        /// Deletes a system holding no books, no other systems and no campaigns, with its metadata, cover, tags and links. 409 naming what is left otherwise. A system whose folder is still in the library is registered again by the next scan. GM or admin role required.
+        /// </summary>
+        /// <returns>A <see cref="RequestInformation"/></returns>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        {
+#nullable restore
+#else
+        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        {
+#endif
+            var requestInfo = new RequestInformation(Method.DELETE, UrlTemplate, PathParameters);
+            requestInfo.Configure(requestConfiguration);
+            requestInfo.Headers.TryAdd("Accept", "application/json");
+            return requestInfo;
+        }
+        /// <summary>
         /// Returns full details for a game system including all associated books grouped by category. For a container folder, `children` holds the systems nested inside it.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
@@ -184,6 +232,14 @@ namespace GrimoireCli.Generated.Api.Systems.Item
         public global::GrimoireCli.Generated.Api.Systems.Item.WithSystem_ItemRequestBuilder WithUrl(string rawUrl)
         {
             return new global::GrimoireCli.Generated.Api.Systems.Item.WithSystem_ItemRequestBuilder(rawUrl, RequestAdapter);
+        }
+        /// <summary>
+        /// Configuration for the request such as headers, query parameters, and middleware options.
+        /// </summary>
+        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class WithSystem_ItemRequestBuilderDeleteRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        {
         }
         /// <summary>
         /// Returns full details for a game system including all associated books grouped by category. For a container folder, `children` holds the systems nested inside it.

@@ -56,6 +56,22 @@ namespace GrimoireCli.Generated.Models
 #else
         public global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_monthly_week MonthlyWeek { get; set; }
 #endif
+        /// <summary>The rotation property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public UntypedNode? Rotation { get; set; }
+#nullable restore
+#else
+        public UntypedNode Rotation { get; set; }
+#endif
+        /// <summary>The rotation_reference property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_rotation_reference? RotationReference { get; set; }
+#nullable restore
+#else
+        public global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_rotation_reference RotationReference { get; set; }
+#endif
         /// <summary>The time_local property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -113,6 +129,8 @@ namespace GrimoireCli.Generated.Models
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
                 { "frequency", n => { Frequency = n.GetStringValue(); } },
                 { "monthly_week", n => { MonthlyWeek = n.GetObjectValue<global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_monthly_week>(global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_monthly_week.CreateFromDiscriminatorValue); } },
+                { "rotation", n => { Rotation = n.GetObjectValue<UntypedNode>(UntypedNode.CreateFromDiscriminatorValue); } },
+                { "rotation_reference", n => { RotationReference = n.GetObjectValue<global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_rotation_reference>(global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_rotation_reference.CreateFromDiscriminatorValue); } },
                 { "time_local", n => { TimeLocal = n.GetObjectValue<global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_time_local>(global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_time_local.CreateFromDiscriminatorValue); } },
                 { "time_utc", n => { TimeUtc = n.GetObjectValue<global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_time_utc>(global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_time_utc.CreateFromDiscriminatorValue); } },
                 { "timezone", n => { Timezone = n.GetObjectValue<global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_timezone>(global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_timezone.CreateFromDiscriminatorValue); } },
@@ -131,6 +149,8 @@ namespace GrimoireCli.Generated.Models
             writer.WriteBoolValue("enabled", Enabled);
             writer.WriteStringValue("frequency", Frequency);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_monthly_week>("monthly_week", MonthlyWeek);
+            writer.WriteObjectValue<UntypedNode>("rotation", Rotation);
+            writer.WriteObjectValue<global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_rotation_reference>("rotation_reference", RotationReference);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_time_local>("time_local", TimeLocal);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_time_utc>("time_utc", TimeUtc);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_timezone>("timezone", Timezone);
@@ -263,6 +283,74 @@ namespace GrimoireCli.Generated.Models
                 }
                 else {
                     writer.WriteObjectValue<global::GrimoireCli.Generated.Models.ScheduleUpsert_monthly_weekMember1>(null, ScheduleUpsertMonthlyWeekMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::GrimoireCli.Generated.Models.ScheduleUpsert_rotation_referenceMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ScheduleUpsert_rotation_reference : IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Composed type representation for type <see cref="global::GrimoireCli.Generated.Models.ScheduleUpsert_rotation_referenceMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::GrimoireCli.Generated.Models.ScheduleUpsert_rotation_referenceMember1? ScheduleUpsertRotationReferenceMember1 { get; set; }
+#nullable restore
+#else
+            public global::GrimoireCli.Generated.Models.ScheduleUpsert_rotation_referenceMember1 ScheduleUpsertRotationReferenceMember1 { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String { get; set; }
+#nullable restore
+#else
+            public string String { get; set; }
+#endif
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_rotation_reference"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_rotation_reference CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::GrimoireCli.Generated.Models.ScheduleUpsert.ScheduleUpsert_rotation_reference();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ScheduleUpsertRotationReferenceMember1 = new global::GrimoireCli.Generated.Models.ScheduleUpsert_rotation_referenceMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ScheduleUpsertRotationReferenceMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ScheduleUpsertRotationReferenceMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::GrimoireCli.Generated.Models.ScheduleUpsert_rotation_referenceMember1>(null, ScheduleUpsertRotationReferenceMember1);
                 }
             }
         }

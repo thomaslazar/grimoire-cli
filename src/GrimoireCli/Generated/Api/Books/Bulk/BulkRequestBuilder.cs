@@ -40,20 +40,20 @@ namespace GrimoireCli.Generated.Api.Books.Bulk
         {
         }
         /// <summary>
-        /// Applies per-book edits for many books in one transaction. Body: {items: [{id, ...BookUpdate fields}]}. Unknown ids are reported in `errors` and skipped. GM or admin role required.
+        /// Applies per-book edits for many books in one transaction. Body: {items: [{id, ...BookUpdate fields}]}. Unknown ids are reported in `errors` and skipped. A changed `category` moves each file into the folder for that category, as `PATCH /books/{id}` does; `moved` lists `{id, relative_path}` for every file that moved. GM or admin role required.
         /// </summary>
-        /// <returns>A <see cref="global::GrimoireCli.Generated.Models.BulkResult"/></returns>
+        /// <returns>A <see cref="global::GrimoireCli.Generated.Models.BookBulkResult"/></returns>
         /// <param name="body">A batch of Book updates applied in one transaction.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::GrimoireCli.Generated.Models.HTTPValidationError">When receiving a 422 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::GrimoireCli.Generated.Models.BulkResult?> PostAsync(global::GrimoireCli.Generated.Models.BookBulkUpdate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::GrimoireCli.Generated.Models.BookBulkResult?> PostAsync(global::GrimoireCli.Generated.Models.BookBulkUpdate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::GrimoireCli.Generated.Models.BulkResult> PostAsync(global::GrimoireCli.Generated.Models.BookBulkUpdate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::GrimoireCli.Generated.Models.BookBulkResult> PostAsync(global::GrimoireCli.Generated.Models.BookBulkUpdate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -62,10 +62,10 @@ namespace GrimoireCli.Generated.Api.Books.Bulk
             {
                 { "422", global::GrimoireCli.Generated.Models.HTTPValidationError.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.BulkResult>(requestInfo, global::GrimoireCli.Generated.Models.BulkResult.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.BookBulkResult>(requestInfo, global::GrimoireCli.Generated.Models.BookBulkResult.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Applies per-book edits for many books in one transaction. Body: {items: [{id, ...BookUpdate fields}]}. Unknown ids are reported in `errors` and skipped. GM or admin role required.
+        /// Applies per-book edits for many books in one transaction. Body: {items: [{id, ...BookUpdate fields}]}. Unknown ids are reported in `errors` and skipped. A changed `category` moves each file into the folder for that category, as `PATCH /books/{id}` does; `moved` lists `{id, relative_path}` for every file that moved. GM or admin role required.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">A batch of Book updates applied in one transaction.</param>

@@ -22,7 +22,7 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas.Item
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public WithSchema_ItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/characters/schemas/{schema_id}", pathParameters)
+        public WithSchema_ItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/characters/schemas/{schema_id}{?server_wide*}", pathParameters)
         {
         }
         /// <summary>
@@ -30,11 +30,11 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas.Item
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public WithSchema_ItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/characters/schemas/{schema_id}", rawUrl)
+        public WithSchema_ItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/api/characters/schemas/{schema_id}{?server_wide*}", rawUrl)
         {
         }
         /// <summary>
-        /// Uninstall a schema. Characters built on it are deliberately kept.Removing a sheet definition must not delete the characters someone wrotewith it — they open read-only from stored data until the schema isreinstalled, which is why ``schema_ref`` is a soft reference.
+        /// Uninstall a schema. Characters built on it are deliberately kept.Removing a sheet definition must not delete the characters someone wrotewith it — they open read-only from stored data until the schema isreinstalled, which is why ``schema_ref`` is a soft reference.Without ``server_wide`` this removes the caller&apos;s own copy, which leavesthem on the server-wide one if there is one. The server-wide copy is onlyever removed by asking for it, so nobody takes a sheet away from everyoneby tidying their own list.
         /// </summary>
         /// <returns>A <see cref="global::GrimoireCli.Generated.Models.SchemaDeletedResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -42,11 +42,11 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas.Item
         /// <exception cref="global::GrimoireCli.Generated.Models.HTTPValidationError">When receiving a 422 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::GrimoireCli.Generated.Models.SchemaDeletedResponse?> DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::GrimoireCli.Generated.Models.SchemaDeletedResponse?> DeleteAsync(Action<RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.Item.WithSchema_ItemRequestBuilder.WithSchema_ItemRequestBuilderDeleteQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::GrimoireCli.Generated.Models.SchemaDeletedResponse> DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::GrimoireCli.Generated.Models.SchemaDeletedResponse> DeleteAsync(Action<RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.Item.WithSchema_ItemRequestBuilder.WithSchema_ItemRequestBuilderDeleteQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToDeleteRequestInformation(requestConfiguration);
@@ -80,17 +80,17 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas.Item
             return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.SchemaDetail>(requestInfo, global::GrimoireCli.Generated.Models.SchemaDetail.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Uninstall a schema. Characters built on it are deliberately kept.Removing a sheet definition must not delete the characters someone wrotewith it — they open read-only from stored data until the schema isreinstalled, which is why ``schema_ref`` is a soft reference.
+        /// Uninstall a schema. Characters built on it are deliberately kept.Removing a sheet definition must not delete the characters someone wrotewith it — they open read-only from stored data until the schema isreinstalled, which is why ``schema_ref`` is a soft reference.Without ``server_wide`` this removes the caller&apos;s own copy, which leavesthem on the server-wide one if there is one. The server-wide copy is onlyever removed by asking for it, so nobody takes a sheet away from everyoneby tidying their own list.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.Item.WithSchema_ItemRequestBuilder.WithSchema_ItemRequestBuilderDeleteQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.Item.WithSchema_ItemRequestBuilder.WithSchema_ItemRequestBuilderDeleteQueryParameters>> requestConfiguration = default)
         {
 #endif
             var requestInfo = new RequestInformation(Method.DELETE, UrlTemplate, PathParameters);
@@ -127,11 +127,21 @@ namespace GrimoireCli.Generated.Api.Characters.Schemas.Item
             return new global::GrimoireCli.Generated.Api.Characters.Schemas.Item.WithSchema_ItemRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
+        /// Uninstall a schema. Characters built on it are deliberately kept.Removing a sheet definition must not delete the characters someone wrotewith it — they open read-only from stored data until the schema isreinstalled, which is why ``schema_ref`` is a soft reference.Without ``server_wide`` this removes the caller&apos;s own copy, which leavesthem on the server-wide one if there is one. The server-wide copy is onlyever removed by asking for it, so nobody takes a sheet away from everyoneby tidying their own list.
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class WithSchema_ItemRequestBuilderDeleteQueryParameters 
+        {
+            /// <summary>Remove the server-wide copy (admin)</summary>
+            [QueryParameter("server_wide")]
+            public bool? ServerWide { get; set; }
+        }
+        /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class WithSchema_ItemRequestBuilderDeleteRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class WithSchema_ItemRequestBuilderDeleteRequestConfiguration : RequestConfiguration<global::GrimoireCli.Generated.Api.Characters.Schemas.Item.WithSchema_ItemRequestBuilder.WithSchema_ItemRequestBuilderDeleteQueryParameters>
         {
         }
         /// <summary>

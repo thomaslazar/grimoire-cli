@@ -129,20 +129,20 @@ namespace GrimoireCli.Generated.Api.Books.Item
             return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.BookDetail>(requestInfo, global::GrimoireCli.Generated.Models.BookDetail.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Update book metadata
+        /// Changing `category` moves the file into the folder for that category, so the next scan reads the same category back - unless the book&apos;s folders already read as it (a book in `Maps/Some Series/` stays put when set to `map`). `moved_to` is the file&apos;s new library-relative path, or null when it did not move. A read-only library saves the category and moves nothing.
         /// </summary>
-        /// <returns>A <see cref="global::GrimoireCli.Generated.Models.Backend__routers__books___schemas__StatusResponse"/></returns>
+        /// <returns>A <see cref="global::GrimoireCli.Generated.Models.BookUpdateResponse"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::GrimoireCli.Generated.Models.HTTPValidationError">When receiving a 422 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::GrimoireCli.Generated.Models.Backend__routers__books___schemas__StatusResponse?> PatchAsync(global::GrimoireCli.Generated.Models.Backend__routers__books___schemas__BookUpdate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::GrimoireCli.Generated.Models.BookUpdateResponse?> PatchAsync(global::GrimoireCli.Generated.Models.Backend__routers__books___schemas__BookUpdate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::GrimoireCli.Generated.Models.Backend__routers__books___schemas__StatusResponse> PatchAsync(global::GrimoireCli.Generated.Models.Backend__routers__books___schemas__BookUpdate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::GrimoireCli.Generated.Models.BookUpdateResponse> PatchAsync(global::GrimoireCli.Generated.Models.Backend__routers__books___schemas__BookUpdate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -151,7 +151,7 @@ namespace GrimoireCli.Generated.Api.Books.Item
             {
                 { "422", global::GrimoireCli.Generated.Models.HTTPValidationError.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.Backend__routers__books___schemas__StatusResponse>(requestInfo, global::GrimoireCli.Generated.Models.Backend__routers__books___schemas__StatusResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.BookUpdateResponse>(requestInfo, global::GrimoireCli.Generated.Models.BookUpdateResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Get a book
@@ -173,7 +173,7 @@ namespace GrimoireCli.Generated.Api.Books.Item
             return requestInfo;
         }
         /// <summary>
-        /// Update book metadata
+        /// Changing `category` moves the file into the folder for that category, so the next scan reads the same category back - unless the book&apos;s folders already read as it (a book in `Maps/Some Series/` stays put when set to `map`). `moved_to` is the file&apos;s new library-relative path, or null when it did not move. A read-only library saves the category and moves nothing.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

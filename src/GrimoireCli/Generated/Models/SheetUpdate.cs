@@ -39,6 +39,8 @@ namespace GrimoireCli.Generated.Models
 #else
         public string SchemaId { get; set; }
 #endif
+        /// <summary>The server_wide property</summary>
+        public bool? ServerWide { get; set; }
         /// <summary>The sheet_id property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -61,6 +63,7 @@ namespace GrimoireCli.Generated.Models
         public SheetUpdate()
         {
             AdditionalData = new Dictionary<string, object>();
+            ServerWide = false;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -83,6 +86,7 @@ namespace GrimoireCli.Generated.Models
                 { "installed_version", n => { InstalledVersion = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "schema_id", n => { SchemaId = n.GetStringValue(); } },
+                { "server_wide", n => { ServerWide = n.GetBoolValue(); } },
                 { "sheet_id", n => { SheetId = n.GetStringValue(); } },
                 { "version", n => { Version = n.GetStringValue(); } },
             };
@@ -97,6 +101,7 @@ namespace GrimoireCli.Generated.Models
             writer.WriteStringValue("installed_version", InstalledVersion);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("schema_id", SchemaId);
+            writer.WriteBoolValue("server_wide", ServerWide);
             writer.WriteStringValue("sheet_id", SheetId);
             writer.WriteStringValue("version", Version);
             writer.WriteAdditionalData(AdditionalData);

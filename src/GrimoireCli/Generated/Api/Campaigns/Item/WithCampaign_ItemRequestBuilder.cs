@@ -13,11 +13,13 @@ using GrimoireCli.Generated.Api.Campaigns.Item.Guests;
 using GrimoireCli.Generated.Api.Campaigns.Item.Images;
 using GrimoireCli.Generated.Api.Campaigns.Item.Invite;
 using GrimoireCli.Generated.Api.Campaigns.Item.Members;
+using GrimoireCli.Generated.Api.Campaigns.Item.Owner;
 using GrimoireCli.Generated.Api.Campaigns.Item.ResourceGroupOrder;
 using GrimoireCli.Generated.Api.Campaigns.Item.Resources;
 using GrimoireCli.Generated.Api.Campaigns.Item.Schedule;
 using GrimoireCli.Generated.Api.Campaigns.Item.Sessions;
 using GrimoireCli.Generated.Api.Campaigns.Item.SheetSources;
+using GrimoireCli.Generated.Api.Campaigns.Item.TokenRecipes;
 using GrimoireCli.Generated.Api.Campaigns.Item.Wiki;
 using GrimoireCli.Generated.Models;
 using Microsoft.Kiota.Abstractions.Extensions;
@@ -101,6 +103,11 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item
         {
             get => new global::GrimoireCli.Generated.Api.Campaigns.Item.Members.MembersRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The owner property</summary>
+        public global::GrimoireCli.Generated.Api.Campaigns.Item.Owner.OwnerRequestBuilder Owner
+        {
+            get => new global::GrimoireCli.Generated.Api.Campaigns.Item.Owner.OwnerRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The resourceGroupOrder property</summary>
         public global::GrimoireCli.Generated.Api.Campaigns.Item.ResourceGroupOrder.ResourceGroupOrderRequestBuilder ResourceGroupOrder
         {
@@ -125,6 +132,11 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item
         public global::GrimoireCli.Generated.Api.Campaigns.Item.SheetSources.SheetSourcesRequestBuilder SheetSources
         {
             get => new global::GrimoireCli.Generated.Api.Campaigns.Item.SheetSources.SheetSourcesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The tokenRecipes property</summary>
+        public global::GrimoireCli.Generated.Api.Campaigns.Item.TokenRecipes.TokenRecipesRequestBuilder TokenRecipes
+        {
+            get => new global::GrimoireCli.Generated.Api.Campaigns.Item.TokenRecipes.TokenRecipesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The wiki property</summary>
         public global::GrimoireCli.Generated.Api.Campaigns.Item.Wiki.WikiRequestBuilder Wiki

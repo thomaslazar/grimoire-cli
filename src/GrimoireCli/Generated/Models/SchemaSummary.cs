@@ -51,6 +51,8 @@ namespace GrimoireCli.Generated.Models
 #else
         public string SchemaId { get; set; }
 #endif
+        /// <summary>The server_wide property</summary>
+        public bool? ServerWide { get; set; }
         /// <summary>The source_id property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -99,6 +101,7 @@ namespace GrimoireCli.Generated.Models
             AdditionalData = new Dictionary<string, object>();
             CharacterCount = 0;
             IsCommunity = false;
+            ServerWide = false;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -124,6 +127,7 @@ namespace GrimoireCli.Generated.Models
                 { "is_community", n => { IsCommunity = n.GetBoolValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "schema_id", n => { SchemaId = n.GetStringValue(); } },
+                { "server_wide", n => { ServerWide = n.GetBoolValue(); } },
                 { "source_id", n => { SourceId = n.GetObjectValue<global::GrimoireCli.Generated.Models.SchemaSummary.SchemaSummary_source_id>(global::GrimoireCli.Generated.Models.SchemaSummary.SchemaSummary_source_id.CreateFromDiscriminatorValue); } },
                 { "source_url", n => { SourceUrl = n.GetObjectValue<global::GrimoireCli.Generated.Models.SchemaSummary.SchemaSummary_source_url>(global::GrimoireCli.Generated.Models.SchemaSummary.SchemaSummary_source_url.CreateFromDiscriminatorValue); } },
                 { "source_version", n => { SourceVersion = n.GetObjectValue<global::GrimoireCli.Generated.Models.SchemaSummary.SchemaSummary_source_version>(global::GrimoireCli.Generated.Models.SchemaSummary.SchemaSummary_source_version.CreateFromDiscriminatorValue); } },
@@ -144,6 +148,7 @@ namespace GrimoireCli.Generated.Models
             writer.WriteBoolValue("is_community", IsCommunity);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("schema_id", SchemaId);
+            writer.WriteBoolValue("server_wide", ServerWide);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.SchemaSummary.SchemaSummary_source_id>("source_id", SourceId);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.SchemaSummary.SchemaSummary_source_url>("source_url", SourceUrl);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.SchemaSummary.SchemaSummary_source_version>("source_version", SourceVersion);

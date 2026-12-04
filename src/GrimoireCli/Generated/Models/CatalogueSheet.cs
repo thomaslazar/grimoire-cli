@@ -87,6 +87,8 @@ namespace GrimoireCli.Generated.Models
 #endif
         /// <summary>The installed property</summary>
         public bool? Installed { get; set; }
+        /// <summary>The installed_server_wide property</summary>
+        public bool? InstalledServerWide { get; set; }
         /// <summary>The installed_version property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -183,6 +185,16 @@ namespace GrimoireCli.Generated.Models
 #else
         public string RawId { get; set; }
 #endif
+        /// <summary>The server_installed_version property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? ServerInstalledVersion { get; set; }
+#nullable restore
+#else
+        public string ServerInstalledVersion { get; set; }
+#endif
+        /// <summary>The server_update_available property</summary>
+        public bool? ServerUpdateAvailable { get; set; }
         /// <summary>The sha256 property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -235,6 +247,8 @@ namespace GrimoireCli.Generated.Models
             CustomMobileLayout = false;
             FieldCount = 0;
             Installed = false;
+            InstalledServerWide = false;
+            ServerUpdateAvailable = false;
             UpdateAvailable = false;
         }
         /// <summary>
@@ -267,6 +281,7 @@ namespace GrimoireCli.Generated.Models
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "index_url", n => { IndexUrl = n.GetStringValue(); } },
                 { "installed", n => { Installed = n.GetBoolValue(); } },
+                { "installed_server_wide", n => { InstalledServerWide = n.GetBoolValue(); } },
                 { "installed_version", n => { InstalledVersion = n.GetStringValue(); } },
                 { "layout_path", n => { LayoutPath = n.GetStringValue(); } },
                 { "layout_sha256", n => { LayoutSha256 = n.GetStringValue(); } },
@@ -279,6 +294,8 @@ namespace GrimoireCli.Generated.Models
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "path", n => { Path = n.GetStringValue(); } },
                 { "raw_id", n => { RawId = n.GetStringValue(); } },
+                { "server_installed_version", n => { ServerInstalledVersion = n.GetStringValue(); } },
+                { "server_update_available", n => { ServerUpdateAvailable = n.GetBoolValue(); } },
                 { "sha256", n => { Sha256 = n.GetStringValue(); } },
                 { "styles_path", n => { StylesPath = n.GetStringValue(); } },
                 { "styles_sha256", n => { StylesSha256 = n.GetStringValue(); } },
@@ -306,6 +323,7 @@ namespace GrimoireCli.Generated.Models
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("index_url", IndexUrl);
             writer.WriteBoolValue("installed", Installed);
+            writer.WriteBoolValue("installed_server_wide", InstalledServerWide);
             writer.WriteStringValue("installed_version", InstalledVersion);
             writer.WriteStringValue("layout_path", LayoutPath);
             writer.WriteStringValue("layout_sha256", LayoutSha256);
@@ -318,6 +336,8 @@ namespace GrimoireCli.Generated.Models
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("path", Path);
             writer.WriteStringValue("raw_id", RawId);
+            writer.WriteStringValue("server_installed_version", ServerInstalledVersion);
+            writer.WriteBoolValue("server_update_available", ServerUpdateAvailable);
             writer.WriteStringValue("sha256", Sha256);
             writer.WriteStringValue("styles_path", StylesPath);
             writer.WriteStringValue("styles_sha256", StylesSha256);

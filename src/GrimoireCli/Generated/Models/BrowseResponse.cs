@@ -28,6 +28,8 @@ namespace GrimoireCli.Generated.Models
 #else
         public List<global::GrimoireCli.Generated.Models.BrowseEntry> Entries { get; set; }
 #endif
+        /// <summary>The linked property</summary>
+        public bool? Linked { get; set; }
         /// <summary>The parent property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -67,6 +69,7 @@ namespace GrimoireCli.Generated.Models
             CategoryHost = false;
             ChildrenAcceptContainerKind = false;
             ChildrenAcceptFramesMarker = false;
+            Linked = false;
             Total = 0;
             Truncated = false;
         }
@@ -92,6 +95,7 @@ namespace GrimoireCli.Generated.Models
                 { "children_accept_container_kind", n => { ChildrenAcceptContainerKind = n.GetBoolValue(); } },
                 { "children_accept_frames_marker", n => { ChildrenAcceptFramesMarker = n.GetBoolValue(); } },
                 { "entries", n => { Entries = n.GetCollectionOfObjectValues<global::GrimoireCli.Generated.Models.BrowseEntry>(global::GrimoireCli.Generated.Models.BrowseEntry.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "linked", n => { Linked = n.GetBoolValue(); } },
                 { "parent", n => { Parent = n.GetObjectValue<global::GrimoireCli.Generated.Models.BrowseResponse.BrowseResponse_parent>(global::GrimoireCli.Generated.Models.BrowseResponse.BrowseResponse_parent.CreateFromDiscriminatorValue); } },
                 { "path", n => { Path = n.GetStringValue(); } },
                 { "singletons_taken", n => { SingletonsTaken = n.GetObjectValue<global::GrimoireCli.Generated.Models.BrowseResponse_singletons_taken>(global::GrimoireCli.Generated.Models.BrowseResponse_singletons_taken.CreateFromDiscriminatorValue); } },
@@ -111,6 +115,7 @@ namespace GrimoireCli.Generated.Models
             writer.WriteBoolValue("children_accept_container_kind", ChildrenAcceptContainerKind);
             writer.WriteBoolValue("children_accept_frames_marker", ChildrenAcceptFramesMarker);
             writer.WriteCollectionOfObjectValues<global::GrimoireCli.Generated.Models.BrowseEntry>("entries", Entries);
+            writer.WriteBoolValue("linked", Linked);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.BrowseResponse.BrowseResponse_parent>("parent", Parent);
             writer.WriteStringValue("path", Path);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.BrowseResponse_singletons_taken>("singletons_taken", SingletonsTaken);

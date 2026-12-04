@@ -15,6 +15,10 @@ namespace GrimoireCli.Generated.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The book_folder_media_in_galleries property</summary>
+        public bool? BookFolderMediaInGalleries { get; set; }
+        /// <summary>The book_folder_media_in_galleries_env_locked property</summary>
+        public bool? BookFolderMediaInGalleriesEnvLocked { get; set; }
         /// <summary>The cleanup_on_rescan property</summary>
         public bool? CleanupOnRescan { get; set; }
         /// <summary>The custom_login_message property</summary>
@@ -402,6 +406,8 @@ namespace GrimoireCli.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "book_folder_media_in_galleries", n => { BookFolderMediaInGalleries = n.GetBoolValue(); } },
+                { "book_folder_media_in_galleries_env_locked", n => { BookFolderMediaInGalleriesEnvLocked = n.GetBoolValue(); } },
                 { "cleanup_on_rescan", n => { CleanupOnRescan = n.GetBoolValue(); } },
                 { "custom_login_message", n => { CustomLoginMessage = n.GetStringValue(); } },
                 { "custom_login_message_enabled", n => { CustomLoginMessageEnabled = n.GetBoolValue(); } },
@@ -507,6 +513,8 @@ namespace GrimoireCli.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("book_folder_media_in_galleries", BookFolderMediaInGalleries);
+            writer.WriteBoolValue("book_folder_media_in_galleries_env_locked", BookFolderMediaInGalleriesEnvLocked);
             writer.WriteBoolValue("cleanup_on_rescan", CleanupOnRescan);
             writer.WriteStringValue("custom_login_message", CustomLoginMessage);
             writer.WriteBoolValue("custom_login_message_enabled", CustomLoginMessageEnabled);

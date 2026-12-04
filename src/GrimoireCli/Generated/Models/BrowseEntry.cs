@@ -19,6 +19,8 @@ namespace GrimoireCli.Generated.Models
         public bool? AcceptsFramesMarker { get; set; }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The broken_link property</summary>
+        public bool? BrokenLink { get; set; }
         /// <summary>The category_host property</summary>
         public bool? CategoryHost { get; set; }
         /// <summary>The child_count property</summary>
@@ -53,6 +55,16 @@ namespace GrimoireCli.Generated.Models
         public bool? IsDir { get; set; }
         /// <summary>The is_missing property</summary>
         public bool? IsMissing { get; set; }
+        /// <summary>The linked property</summary>
+        public bool? Linked { get; set; }
+        /// <summary>The link_target property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_link_target? LinkTarget { get; set; }
+#nullable restore
+#else
+        public global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_link_target LinkTarget { get; set; }
+#endif
         /// <summary>The name property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -105,10 +117,12 @@ namespace GrimoireCli.Generated.Models
             AdditionalData = new Dictionary<string, object>();
             AcceptsContainerKind = false;
             AcceptsFramesMarker = false;
+            BrokenLink = false;
             CategoryHost = false;
             FramesContainer = false;
             HasThumbnail = false;
             IsMissing = false;
+            Linked = false;
             Nsfw = false;
             UnreadableName = false;
         }
@@ -132,6 +146,7 @@ namespace GrimoireCli.Generated.Models
             {
                 { "accepts_container_kind", n => { AcceptsContainerKind = n.GetBoolValue(); } },
                 { "accepts_frames_marker", n => { AcceptsFramesMarker = n.GetBoolValue(); } },
+                { "broken_link", n => { BrokenLink = n.GetBoolValue(); } },
                 { "category_host", n => { CategoryHost = n.GetBoolValue(); } },
                 { "child_count", n => { ChildCount = n.GetObjectValue<global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_child_count>(global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_child_count.CreateFromDiscriminatorValue); } },
                 { "collection", n => { Collection = n.GetObjectValue<global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_collection>(global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_collection.CreateFromDiscriminatorValue); } },
@@ -140,6 +155,8 @@ namespace GrimoireCli.Generated.Models
                 { "has_thumbnail", n => { HasThumbnail = n.GetBoolValue(); } },
                 { "is_dir", n => { IsDir = n.GetBoolValue(); } },
                 { "is_missing", n => { IsMissing = n.GetBoolValue(); } },
+                { "link_target", n => { LinkTarget = n.GetObjectValue<global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_link_target>(global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_link_target.CreateFromDiscriminatorValue); } },
+                { "linked", n => { Linked = n.GetBoolValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "nsfw", n => { Nsfw = n.GetBoolValue(); } },
                 { "path", n => { Path = n.GetStringValue(); } },
@@ -158,6 +175,7 @@ namespace GrimoireCli.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("accepts_container_kind", AcceptsContainerKind);
             writer.WriteBoolValue("accepts_frames_marker", AcceptsFramesMarker);
+            writer.WriteBoolValue("broken_link", BrokenLink);
             writer.WriteBoolValue("category_host", CategoryHost);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_child_count>("child_count", ChildCount);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_collection>("collection", Collection);
@@ -166,6 +184,8 @@ namespace GrimoireCli.Generated.Models
             writer.WriteBoolValue("has_thumbnail", HasThumbnail);
             writer.WriteBoolValue("is_dir", IsDir);
             writer.WriteBoolValue("is_missing", IsMissing);
+            writer.WriteBoolValue("linked", Linked);
+            writer.WriteObjectValue<global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_link_target>("link_target", LinkTarget);
             writer.WriteStringValue("name", Name);
             writer.WriteBoolValue("nsfw", Nsfw);
             writer.WriteStringValue("path", Path);
@@ -370,6 +390,74 @@ namespace GrimoireCli.Generated.Models
                 }
                 else {
                     writer.WriteObjectValue<global::GrimoireCli.Generated.Models.BrowseEntry_container_kindMember1>(null, BrowseEntryContainerKindMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::GrimoireCli.Generated.Models.BrowseEntry_link_targetMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class BrowseEntry_link_target : IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Composed type representation for type <see cref="global::GrimoireCli.Generated.Models.BrowseEntry_link_targetMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::GrimoireCli.Generated.Models.BrowseEntry_link_targetMember1? BrowseEntryLinkTargetMember1 { get; set; }
+#nullable restore
+#else
+            public global::GrimoireCli.Generated.Models.BrowseEntry_link_targetMember1 BrowseEntryLinkTargetMember1 { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String { get; set; }
+#nullable restore
+#else
+            public string String { get; set; }
+#endif
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_link_target"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_link_target CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::GrimoireCli.Generated.Models.BrowseEntry.BrowseEntry_link_target();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.BrowseEntryLinkTargetMember1 = new global::GrimoireCli.Generated.Models.BrowseEntry_link_targetMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(BrowseEntryLinkTargetMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(BrowseEntryLinkTargetMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::GrimoireCli.Generated.Models.BrowseEntry_link_targetMember1>(null, BrowseEntryLinkTargetMember1);
                 }
             }
         }

@@ -9,27 +9,27 @@ namespace GrimoireCli.Generated.Models
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class OAuthRequestOut_reasonMember1 : IAdditionalDataHolder, IParsable
+    public partial class CompendiumBrowseResponse_filters_without_parent : IAdditionalDataHolder, IParsable
     #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>
-        /// Instantiates a new <see cref="global::GrimoireCli.Generated.Models.OAuthRequestOut_reasonMember1"/> and sets the default values.
+        /// Instantiates a new <see cref="global::GrimoireCli.Generated.Models.CompendiumBrowseResponse_filters_without_parent"/> and sets the default values.
         /// </summary>
-        public OAuthRequestOut_reasonMember1()
+        public CompendiumBrowseResponse_filters_without_parent()
         {
             AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::GrimoireCli.Generated.Models.OAuthRequestOut_reasonMember1"/></returns>
+        /// <returns>A <see cref="global::GrimoireCli.Generated.Models.CompendiumBrowseResponse_filters_without_parent"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::GrimoireCli.Generated.Models.OAuthRequestOut_reasonMember1 CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::GrimoireCli.Generated.Models.CompendiumBrowseResponse_filters_without_parent CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::GrimoireCli.Generated.Models.OAuthRequestOut_reasonMember1();
+            return new global::GrimoireCli.Generated.Models.CompendiumBrowseResponse_filters_without_parent();
         }
         /// <summary>
         /// The deserialization information for the current model

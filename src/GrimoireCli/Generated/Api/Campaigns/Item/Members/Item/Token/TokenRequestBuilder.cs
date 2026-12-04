@@ -79,7 +79,7 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item.Members.Item.Token
             return await RequestAdapter.SendAsync<UntypedNode>(requestInfo, UntypedNode.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Upload a member&apos;s character token
+        /// Set a member&apos;s token. The token editor also sends its ``recipe`` (and the``source`` art, for art from the device) so the token can be reopened; see``services/campaigns/token_recipes``. An upload without one clears it.The kept source art is a campaign upload, bound by the admin&apos;s limits(admins exempt); the token itself is not.
         /// </summary>
         /// <returns>A <see cref="global::GrimoireCli.Generated.Models.MemberTokenUploadOut"/></returns>
         /// <param name="body">The request body</param>
@@ -142,7 +142,7 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item.Members.Item.Token
             return requestInfo;
         }
         /// <summary>
-        /// Upload a member&apos;s character token
+        /// Set a member&apos;s token. The token editor also sends its ``recipe`` (and the``source`` art, for art from the device) so the token can be reopened; see``services/campaigns/token_recipes``. An upload without one clears it.The kept source art is a campaign upload, bound by the admin&apos;s limits(admins exempt); the token itself is not.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
