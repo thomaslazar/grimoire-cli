@@ -2,7 +2,7 @@
 
 Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any) that implements it.
 
-- **Reference:** spec fetched live from the pinned stack's `/api/openapi.json` (v1.11.1, 377 paths, 494 operations) and the upstream router source read from the same container. Tested range: `1.11.0`-`1.11.1` (`GrimoireApiClient.cs`).
+- **Reference:** spec fetched live from the pinned stack's `/api/openapi.json` (v1.12.0, 387 paths, 507 operations) and the upstream router source read from the same container. Tested range: `1.12.0` only (`GrimoireApiClient.cs`).
 - **Perm** column uses Grimoire's roles (`admin` / `gm or admin` / `not guest`); blank = any authenticated user. `?` = a dependency this script could not resolve.
 - **Key** column is the API key permission a route needs (`—`: no key can call it), derived from `backend/api_keys.py` in the same container.
 - ✅ = covered by a CLI command · — = not implemented · 🔒 = internal-only (no user-facing verb); 🔒 rows never count as covered.
@@ -22,9 +22,10 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | backups | 6 / 6 |
 | bookmarks | 0 / 4 |
 | books | 22 / 27 |
-| campaigns | 96 / 109 |
+| campaigns | 99 / 115 |
 | characters | 0 / 25 |
 | codex | 0 / 11 |
+| compendium | 0 / 6 |
 | content | 0 / 6 |
 | downloads | 1 / 1 |
 | duplicates | 13 / 18 |
@@ -46,13 +47,13 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | share | 0 / 4 |
 | share-links | 0 / 8 |
 | stats | 1 / 1 |
-| systems | 19 / 19 |
+| systems | 20 / 20 |
 | tags | 7 / 7 |
 | themes | 0 / 6 |
 | token-frames | 0 / 2 |
 | tokens | 12 / 12 |
 | users | 0 / 16 |
-| **Total** | **309 / 494** |
+| **Total** | **313 / 507** |
 
 2 operation(s) are internal-only (🔒) and excluded from covered counts.
 
@@ -248,6 +249,7 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | GET | `/api/campaigns/{campaign_id}/eligible-members` | List users that can be invited |  | campaigns: read | `campaigns members eligible` ✅ |
 | POST | `/api/campaigns/{campaign_id}/files` | Upload a campaign file (GM); links it as a resource |  | campaigns: write | `campaigns files upload` ✅ |
 | GET | `/api/campaigns/{campaign_id}/files/{file_id}` | Download a campaign file (honours resource visibility) |  | campaigns: read | `campaigns files get` ✅ |
+| PUT | `/api/campaigns/{campaign_id}/files/{file_id}/token` | Replace a campaign image with a new version of the token (GM) |  | campaigns: write | — |
 | GET | `/api/campaigns/{campaign_id}/gm-screen` | Get the GM screen's panels |  | campaigns: read | `campaigns gm-screen get` ✅ |
 | POST | `/api/campaigns/{campaign_id}/gm-screen/copy` | Copy another campaign's GM screen |  | campaigns: write | `campaigns gm-screen copy` ✅ |
 | GET | `/api/campaigns/{campaign_id}/gm-screen/export` | Export the GM screen as a board document |  | campaigns: read | `campaigns gm-screen export` ✅ |
@@ -280,6 +282,9 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | DELETE | `/api/campaigns/{campaign_id}/members/{member_id}/token` | Remove a member's character token |  | campaigns: write | `campaigns members token delete` ✅ |
 | PATCH | `/api/campaigns/{campaign_id}/members/{user_id}` | Accept or decline an invitation |  | campaigns: write | `campaigns members update` ✅ |
 | DELETE | `/api/campaigns/{campaign_id}/members/{user_id}` | Remove a member |  | campaigns: write | `campaigns members remove` ✅ |
+| POST | `/api/campaigns/{campaign_id}/owner/token` | Upload the campaign owner's token |  | campaigns: write | `campaigns owner token upload` ✅ |
+| GET | `/api/campaigns/{campaign_id}/owner/token` | Get the campaign owner's token |  | campaigns: read | `campaigns owner token get` ✅ |
+| DELETE | `/api/campaigns/{campaign_id}/owner/token` | Remove the campaign owner's token |  | campaigns: write | `campaigns owner token delete` ✅ |
 | PUT | `/api/campaigns/{campaign_id}/resource-group-order` | Set the resource panel's group display order (categories + type groups) |  | campaigns: write | `campaigns categories group-order` ✅ |
 | GET | `/api/campaigns/{campaign_id}/resources` | List linked resources |  | campaigns: read | `campaigns resources list` ✅ |
 | POST | `/api/campaigns/{campaign_id}/resources` | Link a resource to a campaign |  | campaigns: write | `campaigns resources add` ✅ |
@@ -299,6 +304,8 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | PUT | `/api/campaigns/{campaign_id}/sessions/{session_id}/notes/gm` | Save GM notes (owner only) |  | campaigns: write | not wrapped: legacy; rolled into session wiki pages on startup |
 | PUT | `/api/campaigns/{campaign_id}/sessions/{session_id}/notes/player` | Save own player note |  | campaigns: write | not wrapped: legacy; rolled into session wiki pages on startup |
 | GET | `/api/campaigns/{campaign_id}/sheet-sources` | List blank sheets a member can duplicate |  | campaigns: read | `campaigns members sheet sources` ✅ |
+| GET | `/api/campaigns/{campaign_id}/token-recipes/{kind}/{target_id}` | Get the token editor recipe a stored token was made with |  | campaigns: read | — |
+| GET | `/api/campaigns/{campaign_id}/token-recipes/{kind}/{target_id}/source` | Get the device art a token recipe kept |  | campaigns: read | — |
 | GET | `/api/campaigns/{campaign_id}/wiki` | List visible wiki pages |  | campaigns: read | `campaigns wiki list` ✅ |
 | POST | `/api/campaigns/{campaign_id}/wiki` | Create a wiki page |  | campaigns: write | `campaigns wiki create` ✅ |
 | GET | `/api/campaigns/{campaign_id}/wiki/export` | Export campaign wiki (md zip or json bundle) |  | campaigns: read | `campaigns wiki export` ✅ |
@@ -370,6 +377,17 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | DELETE | `/api/codex/systems/{system_id}/link` | Unlink a game system from Grimoire Codex DB | gm or admin | codex: write | — |
 | POST | `/api/codex/systems/{system_id}/submit` | Send a game system to Grimoire Codex DB | gm or admin | codex: write | — |
 | POST | `/api/codex/test` | Test the Grimoire Codex DB connection | admin | codex: write | — |
+
+## compendium
+
+| Method | Path | Description | Perm | Key | CLI |
+|--------|------|-------------|------|-----|-----|
+| GET | `/api/compendium/search` | Search the compendium of every system you can see |  | systems: read | — |
+| GET | `/api/systems/{system_id}/compendium` | A system's linked packs and sheets, and the content types they hold |  | systems: read | — |
+| PUT | `/api/systems/{system_id}/compendium/links` | Link content packs and character sheets to a system (GM or admin) | gm or admin | systems: write | — |
+| GET | `/api/systems/{system_id}/compendium/search` | Search every content type in a system's compendium |  | systems: read | — |
+| GET | `/api/systems/{system_id}/compendium/{content_type}` | Browse one content type in a system's compendium |  | systems: read | — |
+| GET | `/api/systems/{system_id}/compendium/{content_type}/{entry_id}` | One compendium entry |  | systems: read | — |
 
 ## content
 
@@ -667,6 +685,7 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | POST | `/api/systems/bulk/tags` | Bulk add tags to game systems | gm or admin | systems: write | `systems batch-tag` ✅ |
 | GET | `/api/systems/{system_id}` | Get a game system | not guest | systems: read | `systems get` ✅ |
 | PATCH | `/api/systems/{system_id}` | Update game system metadata | gm or admin | systems: write | `systems update` ✅ |
+| DELETE | `/api/systems/{system_id}` | Delete an empty game system | gm or admin | systems: write | `systems delete` ✅ |
 | GET | `/api/systems/{system_id}/book-facets` | Filter options for a system's shelf | not guest | systems: read | `systems books facets` ✅ |
 | GET | `/api/systems/{system_id}/book-folders` | List book folders | not guest | systems: read | `systems books folders list` ✅ |
 | PATCH | `/api/systems/{system_id}/book-folders` | Set tags on a book folder | gm or admin | systems: write | `systems books folders set` ✅ |

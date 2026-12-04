@@ -19,7 +19,8 @@
 | 0.7.5 | 1.10.1 – 1.10.2 | superseded by 0.7.6 |
 | 0.7.6 | 1.10.1 – 1.10.2 | superseded by 0.8.0 |
 | 0.8.0 | 1.11.0 | superseded by 0.8.1 |
-| 0.8.1 | 1.11.0 – 1.11.1 | current, on `main` |
+| 0.8.1 | 1.11.0 – 1.11.1 | superseded by 0.9.0 |
+| 0.9.0 | 1.12.0 | current, on `main` |
 
 **The floor rises only when something forces it**, not on every server release.
 Each row above records a pairing that was necessary at the time — 1.5.6 → 1.6.0
@@ -38,7 +39,7 @@ an older Grimoire does not know is dropped by Pydantic rather than rejected, so
 the command answers 200 and does nothing — the one failure the version warning
 exists to catch.
 
-`main` targets Grimoire 1.11.0 – 1.11.1. Reaching 1.6.0 was more than a version bump: it
+`main` targets Grimoire 1.12.0. Reaching 1.6.0 was more than a version bump: it
 shortened the access token from 30 days to 30 minutes and made the library
 writable, which is why the CLI renews its own session
 ([authentication.md](authentication.md)) and why the `files` endpoints exist at
@@ -332,7 +333,7 @@ help text follows it:
 ## Runtime check
 
 `src/GrimoireCli/Api/GrimoireApiClient.cs` defines `MinSupportedVersion` and
-`MaxTestedVersion`, currently `"1.11.0"` and `"1.11.1"`. A check runs before the first
+`MaxTestedVersion`, currently `"1.12.0"` and `"1.12.0"`. A check runs before the first
 request of any command, calling `GET /api/about` and comparing the reported
 version against that range. It is throttled to once every 24 hours — a
 config with a recent `lastVersionCheck` skips the probe entirely — and
