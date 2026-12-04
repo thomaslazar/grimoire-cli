@@ -3285,7 +3285,7 @@ set +e
 "$CLI" campaigns owner token get --id "$AST" --output "$WORK/owner.gone" >/dev/null 2>"$WORK/cli.err"; rc=$?
 set -e
 [ "$rc" -ne 0 ] || fail "owner token get after delete should exit non-zero"
-grep -q 404 "$WORK/cli.err" || fail "owner token get after delete should report 404"
+grep -qi "not found" "$WORK/cli.err" && grep -q "No token" "$WORK/cli.err" || fail "owner token get after delete should report not found / No token"
 ok "campaigns owner token upload, get and delete"
 
 # uploading and downloading a sheet

@@ -28,7 +28,7 @@ public static class CampaignOwnerTokenCommands
             Description = "Output file path, or '-' for the image to stdout",
             Required = true,
         };
-        var command = new Command("get", "Download the character token")
+        var command = new Command("get", "Download the owner's token")
         {
             idOption, outputOption
         };
@@ -62,7 +62,7 @@ public static class CampaignOwnerTokenCommands
     {
         var idOption = IdOption();
         var fileOption = new Option<string>("--file") { Description = "Path to a PNG, JPEG, WebP or GIF", Required = true };
-        var command = new Command("upload", "Upload the character token")
+        var command = new Command("upload", "Upload the owner's token")
         {
             idOption, fileOption
         };
@@ -96,7 +96,7 @@ public static class CampaignOwnerTokenCommands
     private static Command CreateDeleteCommand()
     {
         var idOption = IdOption();
-        var command = new Command("delete", "Remove the character token")
+        var command = new Command("delete", "Remove the owner's token")
         {
             idOption
         };
