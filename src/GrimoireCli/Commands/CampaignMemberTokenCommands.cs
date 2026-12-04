@@ -73,10 +73,10 @@ public static class CampaignMemberTokenCommands
         };
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
             "The member themselves or the campaign owner; 409 while the campaign is",
-            "archived, 403 while the GM's campaign access is disabled. The owner has",
-            "no slot of their own.",
+            "archived, 403 while the GM's campaign access is disabled.",
             "",
-            "PNG, JPEG, WebP or GIF, max 5 MB; replaces the current image.");
+            "PNG, JPEG, WebP or GIF, max 5 MB; replaces the current image; clears the",
+            "web token editor's recipe.");
         command.AddExamples("grimoire-cli campaigns members token upload --id <campaign-id> --member-id <member-id> --file token.png");
         command.AddResponseExample<Generated.Models.MemberTokenUploadOut>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -109,8 +109,7 @@ public static class CampaignMemberTokenCommands
         };
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
             "The member themselves or the campaign owner; 409 while the campaign is",
-            "archived, 403 while the GM's campaign access is disabled. The owner has",
-            "no slot of their own.",
+            "archived, 403 while the GM's campaign access is disabled.",
             "A no-op when the slot is empty.");
         command.AddExamples("grimoire-cli campaigns members token delete --id <campaign-id> --member-id <member-id>");
         command.SetAction(async (parseResult, cancellationToken) =>

@@ -444,6 +444,9 @@ grimoire-cli config set server https://grimoire.example.com
 | `campaigns members token get --id <campaign-id> --member-id <member-id> --output <path\|->` | Download a member's character token |
 | `campaigns members token upload --id <campaign-id> --member-id <member-id> --file <path>` | Upload a member's character token |
 | `campaigns members token delete --id <campaign-id> --member-id <member-id>` | Remove a member's character token |
+| `campaigns owner token get --id <campaign-id> --output <path\|->` | Download the owner's token |
+| `campaigns owner token upload --id <campaign-id> --file <path>` | Upload the owner's token |
+| `campaigns owner token delete --id <campaign-id>` | Remove the owner's token |
 | `campaigns members sheet get --id <campaign-id> --member-id <member-id> --output <path\|->` | Download a member's character sheet |
 | `campaigns members sheet upload --id <campaign-id> --member-id <member-id> --file <path>` | Upload a member's character sheet |
 | `campaigns members sheet delete --id <campaign-id> --member-id <member-id>` | Remove a member's character sheet |

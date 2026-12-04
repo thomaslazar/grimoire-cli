@@ -3273,6 +3273,21 @@ for kind in art token; do
 done
 ok "campaigns members art and token upload, get and delete"
 
+# owner token: admin owns the campaign; ends with the slot empty
+"$CLI" campaigns owner token upload --id "$AST" --file docker/fixture-cover.png 2>"$WORK/cli.err" \
+  | jq -e '.owner_token_path | type == "string"' >/dev/null \
+  || { cat "$WORK/cli.err" >&2; fail "owner token upload should set owner_token_path"; }
+[ "$("$CLI" campaigns owner token get --id "$AST" --output - 2>"$WORK/cli.err" | wc -c)" -gt 0 ] \
+  || { cat "$WORK/cli.err" >&2; fail "owner token get --output - should write bytes"; }
+"$CLI" campaigns owner token delete --id "$AST" >/dev/null 2>"$WORK/cli.err" \
+  || { cat "$WORK/cli.err" >&2; fail "owner token delete exited non-zero"; }
+set +e
+"$CLI" campaigns owner token get --id "$AST" --output "$WORK/owner.gone" >/dev/null 2>"$WORK/cli.err"; rc=$?
+set -e
+[ "$rc" -ne 0 ] || fail "owner token get after delete should exit non-zero"
+grep -q 404 "$WORK/cli.err" || fail "owner token get after delete should report 404"
+ok "campaigns owner token upload, get and delete"
+
 # uploading and downloading a sheet
 "$CLI" campaigns members sheet upload --id "$AST" --member-id "$MID" --file docker/fixture-cover.png 2>"$WORK/cli.err" \
   | jq -e '.character_sheet_filename == "fixture-cover.png"' >/dev/null \

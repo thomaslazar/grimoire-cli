@@ -35,6 +35,9 @@ public static class CampaignsCommand
         command.Subcommands.Add(CampaignWikiCommands.Create());
         command.Subcommands.Add(CampaignGmScreenCommands.Create());
         command.Subcommands.Add(CampaignMembersCommands.Create());
+        var owner = new Command("owner", "The campaign owner");
+        owner.Subcommands.Add(CampaignOwnerTokenCommands.Create());
+        command.Subcommands.Add(owner);
         command.Subcommands.Add(CampaignGuestsCommands.Create());
         command.Subcommands.Add(CreateInvitesCommand());
         return command;
