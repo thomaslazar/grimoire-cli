@@ -62,10 +62,11 @@ public static class ModelFolderCommands
             "",
             "A tag reaches every model at or below the path in tags items and",
             "search. models get matches folder_path exactly, so folder_tags on a",
-            "model in a subfolder of the tagged path reads empty.");
+            "model in a subfolder of the tagged path reads empty.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "echo '{\"path\":\"Goblins\",\"tags\":[\"goblin\"]}' | grimoire-cli models folders set --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.FolderTagsUpdate>();
         command.AddResponseExample<Generated.Models.Backend__routers__models___schemas__FolderTagsOut>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -105,9 +106,10 @@ public static class ModelFolderCommands
             "1 to 1000 folders. Each replaces that folder's tags, as set does, and",
             "each creates a permanent row the same way.",
             "",
-            "All or nothing: there is no per-item error list and no exit 3 here.");
+            "All or nothing: there is no per-item error list and no exit 3 here.",
+            "",
+            "tags: at most 200 per item.");
         command.AddExamples("grimoire-cli models folders batch-set --input folders.json");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200 per item.");
         command.AddRequestShape<Generated.Models.BulkFolderTags>();
         command.AddResponseExample<Generated.Models.Model3DFoldersResponse>();
         command.SetAction(async (parseResult, cancellationToken) =>

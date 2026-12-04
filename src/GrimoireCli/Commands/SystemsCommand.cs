@@ -191,11 +191,12 @@ public static class SystemsCommand
             "Nothing validates against them — an unmatched value is stored as written.",
             "",
             "Responds {\"status\": \"ok\"} and echoes nothing — read back with:",
-            "grimoire-cli systems get --id <id>");
+            "grimoire-cli systems get --id <id>",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli systems update --id <id> --input metadata.json",
             "echo '{\"system_family\":\"Shadowrun\"}' | grimoire-cli systems update --id <id> --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.GameSystemUpdate>();
         command.SetAction(async (parseResult, cancellationToken) =>
         {
@@ -242,11 +243,12 @@ public static class SystemsCommand
             "year aside — see systems update.",
             "",
             "Non-admin: access_level fails only its item. A non-http(s) URL or a",
-            "year outside 0-9999 422s the whole batch.");
+            "year outside 0-9999 422s the whole batch.",
+            "",
+            "tags: at most 200 per item.");
         command.AddExamples(
             "grimoire-cli systems batch-update --input items.json",
             "jq -c '{items: .}' edits.json | grimoire-cli systems batch-update --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200 per item.");
         command.AddRequestShape<Generated.Models.GameSystemBulkUpdate>();
         command.AddResponseExample<Generated.Models.BulkResult>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -307,11 +309,12 @@ public static class SystemsCommand
             "replace a set, use batch-update with tags.",
             "",
             "Exit 3 is HTTP 200 with a non-empty errors list — some ids did not",
-            "resolve while the rest were tagged.");
+            "resolve while the rest were tagged.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli systems batch-tag --input tags.json",
             "echo '{\"ids\":[\"<id>\"],\"tags\":[\"cyberpunk\"]}' | grimoire-cli systems batch-tag --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.BulkAddTags>();
         command.AddResponseExample<Generated.Models.BulkTagResult>();
         command.SetAction(async (parseResult, cancellationToken) =>

@@ -146,16 +146,14 @@ public static class BooksCommand
             "native name (Deutsch) resolves to it. An unknown language is stored as",
             "\"\" with no error.",
             "",
-            "Responds {\"status\": \"ok\"} and echoes nothing — read back with:",
-            "grimoire-cli books get --id <id>",
-            "",
             "genres and license draw on vocabularies: genres list, licenses list.",
             "Submit the name, not the id. Nothing validates against them — an",
-            "unmatched value is stored as written.");
+            "unmatched value is stored as written.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli books update --id <id> --input metadata.json",
             "echo '{\"title\":\"New Title\"}' | grimoire-cli books update --id <id> --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.Backend__routers__books___schemas__BookUpdate>();
         command.SetAction(async (parseResult, cancellationToken) =>
         {
@@ -204,11 +202,12 @@ public static class BooksCommand
             "",
             "Non-admin: access_level anywhere 403s the whole batch; a category change",
             "that widens visibility fails only its item. A non-http(s) URL or an",
-            "invalid category or year (see books update) 422s the whole batch.");
+            "invalid category or year (see books update) 422s the whole batch.",
+            "",
+            "tags: at most 200 per item.");
         command.AddExamples(
             "grimoire-cli books batch-update --input items.json",
             "jq -c '{items: .}' edits.json | grimoire-cli books batch-update --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200 per item.");
         command.AddRequestShape<Generated.Models.BookBulkUpdate>();
         command.AddResponseExample<Generated.Models.BulkResult>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -250,11 +249,12 @@ public static class BooksCommand
             "a set, use batch-update with tags.",
             "",
             "Exit 3 is HTTP 200 with a non-empty errors list — some ids did not",
-            "resolve while the rest were tagged.");
+            "resolve while the rest were tagged.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli books batch-tag --input tags.json",
             "echo '{\"ids\":[\"<id>\"],\"tags\":[\"cyberpunk\"]}' | grimoire-cli books batch-tag --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.BulkAddTags>();
         command.AddResponseExample<Generated.Models.BulkTagResult>();
         command.SetAction(async (parseResult, cancellationToken) =>

@@ -108,11 +108,12 @@ public static class CampaignsCommand
             "bulk does, but category_id is not accepted; an unknown user in",
             "shared_user_ids is a 400 and nothing is created.",
             "",
-            "parent_campaign_id must be another campaign of yours (404 otherwise).");
+            "parent_campaign_id must be another campaign of yours (404 otherwise).",
+            "",
+            "resources: at most 1000.");
         command.AddExamples(
             "grimoire-cli campaigns create --input campaign.json",
             "echo '{\"name\":\"Curse of Strahd\"}' | grimoire-cli campaigns create --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "resources: at most 1000.");
         command.AddRequestShape<Generated.Models.CampaignCreate>();
         command.AddResponseExample<Generated.Models.CampaignOut>();
         command.SetAction(async (parseResult, cancellationToken) =>

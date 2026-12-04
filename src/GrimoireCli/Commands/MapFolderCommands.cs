@@ -63,10 +63,11 @@ public static class MapFolderCommands
             "",
             "A tag reaches every map at or below the path in tags items and search.",
             "maps get matches folder_path exactly, so folder_tags on a map in a",
-            "subfolder of the tagged path reads empty.");
+            "subfolder of the tagged path reads empty.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "echo '{\"path\":\"battlemaps/caves\",\"tags\":[\"cave\"]}' | grimoire-cli maps folders set --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.FolderTagsUpdate>();
         command.AddResponseExample<Generated.Models.Backend__routers__maps___schemas__FolderTagsOut>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -106,9 +107,10 @@ public static class MapFolderCommands
             "1 to 1000 folders. Each replaces that folder's tags, as set does —",
             "including creating a permanent row for a path that is not on disk.",
             "",
-            "All or nothing: there is no per-item error list and no exit 3 here.");
+            "All or nothing: there is no per-item error list and no exit 3 here.",
+            "",
+            "tags: at most 200 per item.");
         command.AddExamples("grimoire-cli maps folders batch-set --input folders.json");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200 per item.");
         command.AddRequestShape<Generated.Models.BulkFolderTags>();
         command.AddResponseExample<Generated.Models.MapFoldersResponse>();
         command.SetAction(async (parseResult, cancellationToken) =>

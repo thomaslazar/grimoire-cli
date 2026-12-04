@@ -240,11 +240,12 @@ public static class ModelsCommand
             "return to it.",
             "",
             "Responds {\"status\": \"ok\"} and echoes nothing — read back with:",
-            "grimoire-cli models get --id <id>");
+            "grimoire-cli models get --id <id>",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli models update --id <id> --input meta.json",
             "echo '{\"is_supported\":true}' | grimoire-cli models update --id <id> --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.Model3DUpdate>();
         command.SetAction(async (parseResult, cancellationToken) =>
         {
@@ -288,11 +289,12 @@ public static class ModelsCommand
             "Nothing else is per-item: a schema-invalid item 422s the whole batch",
             "and nothing is written. No tag may contain / or \\.",
             "",
-            "is_supported cannot return to unknown here either — see models update.");
+            "is_supported cannot return to unknown here either — see models update.",
+            "",
+            "tags: at most 200 per item.");
         command.AddExamples(
             "grimoire-cli models batch-update --input items.json",
             "jq -c '{items: .}' edits.json | grimoire-cli models batch-update --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200 per item.");
         command.AddRequestShape<Generated.Models.Model3DBulkUpdate>();
         command.AddResponseExample<Generated.Models.BulkResult>();
         command.SetAction(async (parseResult, cancellationToken) =>
@@ -335,11 +337,12 @@ public static class ModelsCommand
             "",
             "Only an unresolved id lands in errors. Exit 3 is HTTP 200 with a",
             "non-empty errors list — a partial write. A tag containing / or \\ is a",
-            "422 on the whole request, which writes nothing.");
+            "422 on the whole request, which writes nothing.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli models batch-tag --input tags.json",
             "echo '{\"ids\":[\"<id>\"],\"tags\":[\"goblin\"]}' | grimoire-cli models batch-tag --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.BulkAddTags>();
         command.AddResponseExample<Generated.Models.BulkTagResult>();
         command.SetAction(async (parseResult, cancellationToken) =>

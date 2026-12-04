@@ -64,11 +64,12 @@ public static class BookFolderCommands
             "segments of a book's relative_path between the category directory and",
             "the filename. Its first segment must be the same system as --id.",
             "",
-            "Creates the folder record if the path has none.");
+            "Creates the folder record if the path has none.",
+            "",
+            "tags: at most 200.");
         command.AddExamples(
             "grimoire-cli systems books folders set --id <system-id> --input folder.json",
             "echo '{\"path\":\"<id>/core/errata\",\"tags\":[\"errata\"]}' | grimoire-cli systems books folders set --id <system-id> --stdin");
-        command.AddHelpSection("Limits", HelpSectionPosition.Top, "tags: at most 200.");
         command.AddRequestShape<Generated.Models.BookFolderUpdate>();
         command.AddResponseExample<Generated.Models.BookFolderOut>();
         command.SetAction(async (parseResult, cancellationToken) =>
