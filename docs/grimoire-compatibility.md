@@ -19,8 +19,8 @@
 | 0.7.5 | 1.10.1 – 1.10.2 | superseded by 0.7.6 |
 | 0.7.6 | 1.10.1 – 1.10.2 | superseded by 0.8.0 |
 | 0.8.0 | 1.11.0 | superseded by 0.8.1 |
-| 0.8.1 | 1.11.0 – 1.11.1 | superseded by 0.9.0 |
-| 0.9.0 | 1.12.0 | current, on `main` |
+| 0.8.1 | 1.11.0 – 1.11.1 | superseded by 0.8.2 |
+| 0.8.2 | 1.12.0 | current, on `main` |
 
 **The floor rises only when something forces it**, not on every server release.
 Each row above records a pairing that was necessary at the time — 1.5.6 → 1.6.0
@@ -331,7 +331,7 @@ help text follows it:
   (`backend/spa_fallback.py`), so `systems get --id ""` now exits 2 with the
   not-found hint rather than a not-JSON error.
 
-**0.9.0 raised the floor to 1.12.0.** It wraps the new routes below; an older
+**0.8.2 raised the floor to 1.12.0.** It wraps the new routes below; an older
 server answers those 404 or 405. One input instead passes silently on 1.11.x:
 
 - **`systems list --description-chars`**: 1.11.x has no such query parameter,
