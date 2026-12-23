@@ -555,11 +555,12 @@ syslist --include-children --parent-system "Dungeons & Dragons"
 [ "$COUNT" -eq 1 ] || fail "a filter value containing '&' did not round-trip"
 ok "ampersand in a filter value round-trips"
 
-# Descending sort must actually be descending. Containers hold no books
-# directly, so this runs over children to avoid a near-all-zero comparison.
+# Descending sort must actually be descending. book_count sorts by
+# collection_book_count, which counts a container's children's books too
+# (routers/systems/core.py:197-200 at v1.12.1).
 # listing systems sorted by book_count desc expecting genuinely descending order
 syslist --include-children --sort book_count --desc
-COUNTS=$(echo "$LIST_JSON" | jq '[.[].book_count]')
+COUNTS=$(echo "$LIST_JSON" | jq '[.[].collection_book_count]')
 echo "$COUNTS" | jq -e '. == (. | sort | reverse)' >/dev/null \
   || fail "--sort book_count --desc was not descending: $COUNTS"
 ok "--sort book_count --desc is ordered"
@@ -2852,6 +2853,14 @@ for p in $("$CLI" campaigns wiki list --id "$WIKI" --include-hidden | jq -r '.[]
 done
 [ "$("$CLI" campaigns wiki list --id "$WIKI" --include-hidden | jq 'length')" -eq 0 ] \
   || fail "the Smoke Wiki should start empty"
+# emptying the trash every earlier run filled, expecting it empty
+for p in $("$CLI" campaigns wiki trash list --id "$WIKI" | jq -r '.[].id'); do
+  "$CLI" campaigns wiki trash delete --id "$WIKI" --page-id "$p" >/dev/null 2>"$WORK/cli.err" \
+    || { cat "$WORK/cli.err" >&2; fail "wiki trash delete exited non-zero"; }
+done
+"$CLI" campaigns wiki trash list --id "$WIKI" | jq -e 'length == 0' >/dev/null \
+  || fail "the Smoke Wiki trash should be empty after trash delete"
+ok "campaigns wiki trash list and delete empty the trash"
 WIKI_MAP=$(jq -r '.maps[0].id' "$WORK/maps.out")
 
 # creating a parent page, then a child under it that links a missing page and embeds a map
@@ -2908,6 +2917,26 @@ ok "campaigns wiki reorder, hide and unhide"
 "$CLI" campaigns wiki get --id "$WIKI" --page-id "$CHILD" | jq -e '.parent_id == null' >/dev/null \
   || fail "deleting the parent should move the child to the top level"
 ok "campaigns wiki delete moves children up"
+
+# finding the deleted parent in the trash, restoring it, then walking its history
+"$CLI" campaigns wiki trash list --id "$WIKI" | jq -e --arg p "$PARENT" 'any(.[]; .id == $p)' >/dev/null \
+  || fail "the deleted parent should be in the trash"
+"$CLI" campaigns wiki trash restore --id "$WIKI" --page-id "$PARENT" 2>"$WORK/cli.err" \
+  | jq -e --arg p "$PARENT" '.id == $p' >/dev/null \
+  || { cat "$WORK/cli.err" >&2; fail "wiki trash restore should bring the page back under its own id"; }
+ok "campaigns wiki trash restore brings a deleted page back"
+REV=$("$CLI" campaigns wiki history list --id "$WIKI" --page-id "$PARENT" 2>"$WORK/cli.err" | jq -r '.revisions[0].id') \
+  || { cat "$WORK/cli.err" >&2; fail "wiki history list exited non-zero"; }
+[ -n "$REV" ] && [ "$REV" != "null" ] || fail "wiki history list should hold a version"
+"$CLI" campaigns wiki history get --id "$WIKI" --page-id "$PARENT" --revision-id "$REV" \
+  | jq -e '.title == "Smoke Lore Renamed"' >/dev/null \
+  || fail "wiki history get should return the newest version's title"
+"$CLI" campaigns wiki history restore --id "$WIKI" --page-id "$PARENT" --revision-id "$REV" 2>"$WORK/cli.err" \
+  | jq -e '.title == "Smoke Lore Renamed"' >/dev/null \
+  || { cat "$WORK/cli.err" >&2; fail "wiki history restore should answer the page summary"; }
+ok "campaigns wiki history list, get and restore"
+"$CLI" campaigns wiki delete --id "$WIKI" --page-id "$PARENT" >/dev/null 2>"$WORK/cli.err" \
+  || { cat "$WORK/cli.err" >&2; fail "wiki delete (restored parent) exited non-zero"; }
 
 # pinning a place on a map page, moving it, then removing pin and page
 MAP=$(echo '{"title":"Smoke Map","page_type":"map"}' \
@@ -3339,16 +3368,21 @@ SR5=$(echo "$LIST_JSON" | jq -r '.[] | select(.name == "Shadowrun 5 DE") | .id')
 LINK_BOOK=$("$CLI" books list --system-id "$SR4" 2>"$WORK/cli.err" | jq -r '.books[0].id')
 [ -n "$LINK_BOOK" ] && [ "$LINK_BOOK" != "null" ] || fail "no Shadowrun 4 DE book to link"
 
-# linking a Shadowrun 4 DE book onto Shadowrun 5 DE, then removing the link
-"$CLI" books links add --id "$LINK_BOOK" --system-id "$SR5" >"$WORK/link.out" 2>"$WORK/cli.err" \
+# linking a Shadowrun 4 DE book onto Shadowrun 5 DE under its own category there,
+# refiling it, then removing the link
+"$CLI" books links add --id "$LINK_BOOK" --system-id "$SR5" --category "Smoke Shelf" >"$WORK/link.out" 2>"$WORK/cli.err" \
   || { cat "$WORK/cli.err" >&2; fail "books links add exited non-zero"; }
-jq -e --arg s "$SR5" 'any(.[]; .id == $s)' "$WORK/link.out" >/dev/null \
-  || fail "the new link is not in the answer: $(cat "$WORK/link.out")"
+jq -e --arg s "$SR5" 'any(.[]; .id == $s and .category == "Smoke Shelf")' "$WORK/link.out" >/dev/null \
+  || fail "the new link with its category is not in the answer: $(cat "$WORK/link.out")"
+"$CLI" books links update --id "$LINK_BOOK" --system-id "$SR5" --category "" >"$WORK/link.out" 2>"$WORK/cli.err" \
+  || { cat "$WORK/cli.err" >&2; fail "books links update exited non-zero"; }
+jq -e --arg s "$SR5" 'any(.[]; .id == $s and .category == null)' "$WORK/link.out" >/dev/null \
+  || fail "books links update --category \"\" should restore the book's own: $(cat "$WORK/link.out")"
 "$CLI" books links remove --id "$LINK_BOOK" --system-id "$SR5" >"$WORK/unlink.out" 2>"$WORK/cli.err" \
   || { cat "$WORK/cli.err" >&2; fail "books links remove exited non-zero"; }
 jq -e --arg s "$SR5" 'all(.[]; .id != $s)' "$WORK/unlink.out" >/dev/null \
   || fail "the link survived remove: $(cat "$WORK/unlink.out")"
-ok "books links add then remove converges"
+ok "books links add, update then remove converges"
 
 # restricting a Shadowrun 4 DE subfolder, listing it, lifting it
 RULE_PATH="books/Shadowrun/4 DE/adventures"
