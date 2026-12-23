@@ -80,7 +80,9 @@ public static class SystemsCommand
             "Wargame (armory/) systems are listed alongside role-playing ones, and",
             "one of each may share a name: tell them apart by game_type.",
             "",
-            "book_count and total_page_count include books linked onto a system.");
+            "book_count and total_page_count include books linked onto a system.",
+            "--sort book_count|page_count ranks by collection_book_count|",
+            "collection_page_count, which add the books of nested systems.");
         command.AddExamples(
             "grimoire-cli systems list",
             "grimoire-cli systems list --sort book_count --desc",
@@ -279,9 +281,9 @@ public static class SystemsCommand
         var command = new Command("delete", "Delete an empty system") { idOption };
         command.AddRoleRequired("gm or admin");
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
-            "Only a system with no present books, child systems or campaigns;",
-            "otherwise a 409 giving the reason. Books marked missing are deleted",
-            "with it.",
+            "Only a system with no present books, child systems, campaigns or books",
+            "linked onto it; otherwise a 409 giving the reason. Books marked missing",
+            "are deleted with it.",
             "",
             "A system whose folder is still in the library is registered again by",
             "the next scan.");

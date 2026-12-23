@@ -50,7 +50,7 @@ public static class LeagueGuestsCommands
         var nicknameOption = new Option<string?>("--nickname") { Description = "Display name for the guest (default Guest)" };
         var command = new Command("create", "Create a guest and their invite code") { idOption, nicknameOption };
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
-            [Organiser, "403 when the server has guest access off.", Code]);
+            [Organiser, "The organiser must be gm or admin (403).", "403 when the server has guest access off.", Code]);
         command.AddExamples("grimoire-cli leagues guests create --id <league-id> --nickname \"Sam\"");
         command.AddResponseExample<Generated.Models.LeagueGuest>();
         command.SetAction(async (parseResult, cancellationToken) =>

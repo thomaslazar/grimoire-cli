@@ -149,7 +149,8 @@ public static class LeaguesCommand
     {
         var idOption = LeagueIdOption();
         var command = new Command("eligible", "Users who can be added") { idOption };
-        command.AddHelpSection("Notes", HelpSectionPosition.Top, "Organiser or admin only. Full accounts that are not yet members.");
+        command.AddHelpSection("Notes", HelpSectionPosition.Top, "Organiser while gm or admin, or an admin (403).",
+            "Full accounts that are not yet members.");
         command.AddExamples("grimoire-cli leagues eligible --id <league-id>");
         command.AddResponseExampleArray<Generated.Models.EligibleMember>();
         command.SetAction(async (parseResult, cancellationToken) =>

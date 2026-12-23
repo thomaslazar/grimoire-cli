@@ -76,6 +76,7 @@ public static class BackupSettingsCommands
             "the full effective settings.",
             "",
             "--weekday is 0=Mon … 6=Sun, and applies only to --schedule weekly.",
+            "--hour, --minute and --weekday are UTC.",
             "",
             "A --dir path is checked for writability now, not at the next scheduled",
             "run.",

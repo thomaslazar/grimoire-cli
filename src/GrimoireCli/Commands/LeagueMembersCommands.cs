@@ -28,8 +28,8 @@ public static class LeagueMembersCommands
         var userIdOption = UserIdOption();
         var command = new Command("add", "Add a user to the league") { idOption, userIdOption };
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
-            "Organiser or admin only. An unknown user or a guest is a 404; adding an",
-            "existing member again is a no-op.");
+            "Organiser while gm or admin, or an admin (403). An unknown user or a",
+            "guest is a 404; adding an existing member again is a no-op.");
         command.AddExamples("grimoire-cli leagues members add --id <league-id> --user-id <user-id>");
         command.AddResponseExample<Generated.Models.LeagueDetail>();
         command.SetAction(async (parseResult, cancellationToken) =>

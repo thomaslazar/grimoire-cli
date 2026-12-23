@@ -51,9 +51,9 @@ public static class CampaignAvailabilityCommands
             "archived, 403 while the GM's campaign access is disabled. Any valid date",
             "is accepted, scheduled or not.",
             "",
-            "--is-cancelled needs the owner or an admin and sets only the target's row,",
+            "--is-cancelled needs the owner and sets only the target's row,",
             "so it cannot reliably uncancel a date toggle-cancel cancelled.",
-            "--user-id for another member needs the owner or an admin; 403 otherwise,",
+            "--user-id for another member needs the owner; 403 otherwise,",
             "404 if that user is not in the campaign."]);
         command.AddExamples("grimoire-cli campaigns availability set --id <campaign-id> --date 2026-10-21 --status tentative");
         command.AddResponseExample<Generated.Models.AvailabilitySetOut>();
