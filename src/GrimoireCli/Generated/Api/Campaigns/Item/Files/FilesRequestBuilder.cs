@@ -47,7 +47,7 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item.Files
         {
         }
         /// <summary>
-        /// Uploads a file and links it as a `file` resource. Optional form fields `category_id` / `new_category_name` file it under a resource category in the same call. GM or admin role required.
+        /// Uploads a file and links it as a `file` resource. Optional form fields `category_id` / `new_category_name` file it under a resource category in the same call. Only the campaign&apos;s owner may upload; an admin is held to the same rule, but not to the upload limits.
         /// </summary>
         /// <returns>A <see cref="global::GrimoireCli.Generated.Models.LinkedResourceOut"/></returns>
         /// <param name="body">The request body</param>
@@ -72,7 +72,7 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item.Files
             return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.LinkedResourceOut>(requestInfo, global::GrimoireCli.Generated.Models.LinkedResourceOut.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Uploads a file and links it as a `file` resource. Optional form fields `category_id` / `new_category_name` file it under a resource category in the same call. GM or admin role required.
+        /// Uploads a file and links it as a `file` resource. Optional form fields `category_id` / `new_category_name` file it under a resource category in the same call. Only the campaign&apos;s owner may upload; an admin is held to the same rule, but not to the upload limits.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

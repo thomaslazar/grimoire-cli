@@ -14,6 +14,8 @@ namespace GrimoireCli.Generated.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The autosave property</summary>
+        public bool? Autosave { get; set; }
         /// <summary>The body property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -116,6 +118,7 @@ namespace GrimoireCli.Generated.Models
         public WikiPageCreate()
         {
             AdditionalData = new Dictionary<string, object>();
+            Autosave = false;
             PageType = "note";
             Visibility = "gm";
         }
@@ -137,6 +140,7 @@ namespace GrimoireCli.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "autosave", n => { Autosave = n.GetBoolValue(); } },
                 { "body", n => { Body = n.GetStringValue(); } },
                 { "icon", n => { Icon = n.GetObjectValue<global::GrimoireCli.Generated.Models.WikiPageCreate.WikiPageCreate_icon>(global::GrimoireCli.Generated.Models.WikiPageCreate.WikiPageCreate_icon.CreateFromDiscriminatorValue); } },
                 { "icon_color", n => { IconColor = n.GetObjectValue<global::GrimoireCli.Generated.Models.WikiPageCreate.WikiPageCreate_icon_color>(global::GrimoireCli.Generated.Models.WikiPageCreate.WikiPageCreate_icon_color.CreateFromDiscriminatorValue); } },
@@ -158,6 +162,7 @@ namespace GrimoireCli.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("autosave", Autosave);
             writer.WriteStringValue("body", Body);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.WikiPageCreate.WikiPageCreate_icon>("icon", Icon);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.WikiPageCreate.WikiPageCreate_icon_color>("icon_color", IconColor);

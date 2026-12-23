@@ -69,6 +69,8 @@ namespace GrimoireCli.Generated.Models
         public bool? IsExplicit { get; set; }
         /// <summary>The is_missing property</summary>
         public bool? IsMissing { get; set; }
+        /// <summary>The is_video property</summary>
+        public bool? IsVideo { get; set; }
         /// <summary>The relative_path property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -101,6 +103,7 @@ namespace GrimoireCli.Generated.Models
         public TokenOut()
         {
             AdditionalData = new Dictionary<string, object>();
+            IsVideo = false;
             VariantCount = 0;
         }
         /// <summary>
@@ -130,6 +133,7 @@ namespace GrimoireCli.Generated.Models
                 { "is_archive", n => { IsArchive = n.GetBoolValue(); } },
                 { "is_explicit", n => { IsExplicit = n.GetBoolValue(); } },
                 { "is_missing", n => { IsMissing = n.GetBoolValue(); } },
+                { "is_video", n => { IsVideo = n.GetBoolValue(); } },
                 { "relative_path", n => { RelativePath = n.GetStringValue(); } },
                 { "tags", n => { Tags = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "variant_count", n => { VariantCount = n.GetIntValue(); } },
@@ -152,6 +156,7 @@ namespace GrimoireCli.Generated.Models
             writer.WriteBoolValue("is_archive", IsArchive);
             writer.WriteBoolValue("is_explicit", IsExplicit);
             writer.WriteBoolValue("is_missing", IsMissing);
+            writer.WriteBoolValue("is_video", IsVideo);
             writer.WriteStringValue("relative_path", RelativePath);
             writer.WriteCollectionOfPrimitiveValues<string>("tags", Tags);
             writer.WriteIntValue("variant_count", VariantCount);

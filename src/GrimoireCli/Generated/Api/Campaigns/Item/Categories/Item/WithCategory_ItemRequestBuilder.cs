@@ -34,7 +34,7 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item.Categories.Item
         {
         }
         /// <summary>
-        /// Delete a category. mode: &apos;uncategorize&apos; (default) or &apos;delete_items&apos;.delete_items removes the contained items: wiki pages are deleted (with theirlink rows), resources are unlinked from the campaign (library content isuntouched).
+        /// Delete a category. mode: &apos;uncategorize&apos; (default) or &apos;delete_items&apos;.delete_items removes the contained items: wiki pages go to the trash (andtheir link rows go), resources are unlinked from the campaign (library content isuntouched).
         /// </summary>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -81,7 +81,7 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item.Categories.Item
             return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.CampaignCategoryOut>(requestInfo, global::GrimoireCli.Generated.Models.CampaignCategoryOut.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Delete a category. mode: &apos;uncategorize&apos; (default) or &apos;delete_items&apos;.delete_items removes the contained items: wiki pages are deleted (with theirlink rows), resources are unlinked from the campaign (library content isuntouched).
+        /// Delete a category. mode: &apos;uncategorize&apos; (default) or &apos;delete_items&apos;.delete_items removes the contained items: wiki pages go to the trash (andtheir link rows go), resources are unlinked from the campaign (library content isuntouched).
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -131,7 +131,7 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item.Categories.Item
             return new global::GrimoireCli.Generated.Api.Campaigns.Item.Categories.Item.WithCategory_ItemRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Delete a category. mode: &apos;uncategorize&apos; (default) or &apos;delete_items&apos;.delete_items removes the contained items: wiki pages are deleted (with theirlink rows), resources are unlinked from the campaign (library content isuntouched).
+        /// Delete a category. mode: &apos;uncategorize&apos; (default) or &apos;delete_items&apos;.delete_items removes the contained items: wiki pages go to the trash (andtheir link rows go), resources are unlinked from the campaign (library content isuntouched).
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class WithCategory_ItemRequestBuilderDeleteQueryParameters 

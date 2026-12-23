@@ -34,7 +34,7 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item.Banner.Focus
         {
         }
         /// <summary>
-        /// Sets where the banner sits vertically inside the 2:1 hero, as a 0-100 percentage (50 = centred). Body: {focus_y}. Campaign owner or GM required.
+        /// Sets where the banner sits vertically inside the 2:1 hero, as a 0-100 percentage (50 = centred). Body: {focus_y}. Only the campaign&apos;s owner may set it.
         /// </summary>
         /// <returns>A <see cref="global::GrimoireCli.Generated.Models.BannerFocusOut"/></returns>
         /// <param name="body">Vertical focal point of the banner in the 2:1 hero: 0 (top) to 100 (bottom).</param>
@@ -59,7 +59,7 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item.Banner.Focus
             return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.BannerFocusOut>(requestInfo, global::GrimoireCli.Generated.Models.BannerFocusOut.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Sets where the banner sits vertically inside the 2:1 hero, as a 0-100 percentage (50 = centred). Body: {focus_y}. Campaign owner or GM required.
+        /// Sets where the banner sits vertically inside the 2:1 hero, as a 0-100 percentage (50 = centred). Body: {focus_y}. Only the campaign&apos;s owner may set it.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Vertical focal point of the banner in the 2:1 hero: 0 (top) to 100 (bottom).</param>

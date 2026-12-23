@@ -20,7 +20,8 @@
 | 0.7.6 | 1.10.1 – 1.10.2 | superseded by 0.8.0 |
 | 0.8.0 | 1.11.0 | superseded by 0.8.1 |
 | 0.8.1 | 1.11.0 – 1.11.1 | superseded by 0.8.2 |
-| 0.8.2 | 1.12.0 | current, on `main` |
+| 0.8.2 | 1.12.0 | superseded by 0.8.3 |
+| 0.8.3 | 1.12.1 | current, on `main` |
 
 **The floor rises only when something forces it**, not on every server release.
 Each row above records a pairing that was necessary at the time — 1.5.6 → 1.6.0
@@ -28,7 +29,8 @@ because the 1.6.x line changed the token lifetime and made the library writable,
 1.7.0, 1.7.2, 1.8.0 and then 1.9.0 because each added a flag older servers silently
 drop, 1.10.1 because `books cover` needs routes older servers lack, and 1.11.0
 because `systems list --game-type` is a flag 1.10.x silently drops (below),
-and 1.12.0 because 1.11.x silently drops `systems list --description-chars`.
+and 1.12.0 because 1.11.x silently drops `systems list --description-chars`,
+and 1.12.1 because 1.12.0 silently drops `books links add --category`.
 Absent a reason like that, a bump raises `MaxTestedVersion` and leaves the floor
 where it is. Whoever stays on an older Grimoire stays on the grimoire-cli release
 its row names. Those releases get no further fixes: upstream has no LTS line, so
@@ -40,7 +42,7 @@ an older Grimoire does not know is dropped by Pydantic rather than rejected, so
 the command answers 200 and does nothing — the one failure the version warning
 exists to catch.
 
-`main` targets Grimoire 1.12.0. Reaching 1.6.0 was more than a version bump: it
+`main` targets Grimoire 1.12.1. Reaching 1.6.0 was more than a version bump: it
 shortened the access token from 30 days to 30 minutes and made the library
 writable, which is why the CLI renews its own session
 ([authentication.md](authentication.md)) and why the `files` endpoints exist at
@@ -331,6 +333,22 @@ help text follows it:
   (`backend/spa_fallback.py`), so `systems get --id ""` now exits 2 with the
   not-found hint rather than a not-JSON error.
 
+**0.8.3 raised the floor to 1.12.1.** It wraps the new routes below; an older
+server answers those 404 or 405. One input instead passes silently on 1.12.0:
+
+- **`books links add --category`**: 1.12.0's `BookSystemLinkCreate` has no
+  `category`, so the link is made under the book's own category
+  (`routers/_book_link_schemas.py:59` at v1.12.1).
+- **`books links update`**, **`campaigns wiki history`** and **`campaigns wiki
+  trash`** are new routes.
+- **`campaigns wiki delete`** moves the page to a 30-day trash rather than
+  deleting it (`routers/campaigns/wiki.py:641-647`).
+- **`campaigns wiki update`** takes `base_body` (412 when the page changed) and
+  `autosave` (`routers/campaigns/wiki.py:450-465`).
+- **GM and admin tokens are checked against the session on every request**, and
+  player and guest tokens on every write: a revoked session or deleted account
+  is a 401 without `X-Token-Expired` (`auth.py:436-470`).
+
 **0.8.2 raised the floor to 1.12.0.** It wraps the new routes below; an older
 server answers those 404 or 405. One input instead passes silently on 1.11.x:
 
@@ -351,7 +369,7 @@ server answers those 404 or 405. One input instead passes silently on 1.11.x:
 ## Runtime check
 
 `src/GrimoireCli/Api/GrimoireApiClient.cs` defines `MinSupportedVersion` and
-`MaxTestedVersion`, both currently `"1.12.0"`. A check runs before the first
+`MaxTestedVersion`, both currently `"1.12.1"`. A check runs before the first
 request of any command, calling `GET /api/about` and comparing the reported
 version against that range. It is throttled to once every 24 hours — a
 config with a recent `lastVersionCheck` skips the probe entirely — and

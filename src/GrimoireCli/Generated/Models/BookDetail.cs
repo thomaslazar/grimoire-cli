@@ -218,10 +218,10 @@ namespace GrimoireCli.Generated.Models
         /// <summary>The linked_systems property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::GrimoireCli.Generated.Models.LinkedSystemRef>? LinkedSystems { get; set; }
+        public List<global::GrimoireCli.Generated.Models.BookSystemLinkRef>? LinkedSystems { get; set; }
 #nullable restore
 #else
-        public List<global::GrimoireCli.Generated.Models.LinkedSystemRef> LinkedSystems { get; set; }
+        public List<global::GrimoireCli.Generated.Models.BookSystemLinkRef> LinkedSystems { get; set; }
 #endif
         /// <summary>The mime_type property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -453,7 +453,7 @@ namespace GrimoireCli.Generated.Models
                 { "isbn", n => { Isbn = n.GetStringValue(); } },
                 { "language", n => { Language = n.GetStringValue(); } },
                 { "license", n => { License = n.GetStringValue(); } },
-                { "linked_systems", n => { LinkedSystems = n.GetCollectionOfObjectValues<global::GrimoireCli.Generated.Models.LinkedSystemRef>(global::GrimoireCli.Generated.Models.LinkedSystemRef.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "linked_systems", n => { LinkedSystems = n.GetCollectionOfObjectValues<global::GrimoireCli.Generated.Models.BookSystemLinkRef>(global::GrimoireCli.Generated.Models.BookSystemLinkRef.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "mime_type", n => { MimeType = n.GetObjectValue<global::GrimoireCli.Generated.Models.BookDetail.BookDetail_mime_type>(global::GrimoireCli.Generated.Models.BookDetail.BookDetail_mime_type.CreateFromDiscriminatorValue); } },
                 { "month", n => { Month = n.GetObjectValue<global::GrimoireCli.Generated.Models.BookDetail.BookDetail_month>(global::GrimoireCli.Generated.Models.BookDetail.BookDetail_month.CreateFromDiscriminatorValue); } },
                 { "ocr_dpi", n => { OcrDpi = n.GetObjectValue<global::GrimoireCli.Generated.Models.BookDetail.BookDetail_ocr_dpi>(global::GrimoireCli.Generated.Models.BookDetail.BookDetail_ocr_dpi.CreateFromDiscriminatorValue); } },
@@ -515,7 +515,7 @@ namespace GrimoireCli.Generated.Models
             writer.WriteBoolValue("is_missing", IsMissing);
             writer.WriteStringValue("language", Language);
             writer.WriteStringValue("license", License);
-            writer.WriteCollectionOfObjectValues<global::GrimoireCli.Generated.Models.LinkedSystemRef>("linked_systems", LinkedSystems);
+            writer.WriteCollectionOfObjectValues<global::GrimoireCli.Generated.Models.BookSystemLinkRef>("linked_systems", LinkedSystems);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.BookDetail.BookDetail_mime_type>("mime_type", MimeType);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.BookDetail.BookDetail_month>("month", Month);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.BookDetail.BookDetail_ocr_dpi>("ocr_dpi", OcrDpi);
