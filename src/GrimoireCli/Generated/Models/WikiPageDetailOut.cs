@@ -39,6 +39,8 @@ namespace GrimoireCli.Generated.Models
 #else
         public string CampaignId { get; set; }
 #endif
+        /// <summary>The can_classify property</summary>
+        public bool? CanClassify { get; set; }
         /// <summary>The can_delete property</summary>
         public bool? CanDelete { get; set; }
         /// <summary>The can_edit property</summary>
@@ -203,6 +205,7 @@ namespace GrimoireCli.Generated.Models
                 { "backlinks", n => { Backlinks = n.GetCollectionOfObjectValues<global::GrimoireCli.Generated.Models.WikiBacklinkOut>(global::GrimoireCli.Generated.Models.WikiBacklinkOut.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "body", n => { Body = n.GetObjectValue<global::GrimoireCli.Generated.Models.WikiPageDetailOut.WikiPageDetailOut_body>(global::GrimoireCli.Generated.Models.WikiPageDetailOut.WikiPageDetailOut_body.CreateFromDiscriminatorValue); } },
                 { "campaign_id", n => { CampaignId = n.GetStringValue(); } },
+                { "can_classify", n => { CanClassify = n.GetBoolValue(); } },
                 { "can_delete", n => { CanDelete = n.GetBoolValue(); } },
                 { "can_edit", n => { CanEdit = n.GetBoolValue(); } },
                 { "created_by_id", n => { CreatedById = n.GetObjectValue<global::GrimoireCli.Generated.Models.WikiPageDetailOut.WikiPageDetailOut_created_by_id>(global::GrimoireCli.Generated.Models.WikiPageDetailOut.WikiPageDetailOut_created_by_id.CreateFromDiscriminatorValue); } },
@@ -235,6 +238,7 @@ namespace GrimoireCli.Generated.Models
             writer.WriteCollectionOfObjectValues<global::GrimoireCli.Generated.Models.WikiBacklinkOut>("backlinks", Backlinks);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.WikiPageDetailOut.WikiPageDetailOut_body>("body", Body);
             writer.WriteStringValue("campaign_id", CampaignId);
+            writer.WriteBoolValue("can_classify", CanClassify);
             writer.WriteBoolValue("can_delete", CanDelete);
             writer.WriteBoolValue("can_edit", CanEdit);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.WikiPageDetailOut.WikiPageDetailOut_created_by_id>("created_by_id", CreatedById);

@@ -185,7 +185,7 @@ public static class TokensCommand
         };
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
             "The original image, whatever its size — tokens thumbnail serves the",
-            "generated preview.",
+            "generated preview. An animated token (is_video) is .webm or .mp4.",
             "",
             "--output - writes the image to stdout; a path writes it and prints",
             "{path, bytes}.");

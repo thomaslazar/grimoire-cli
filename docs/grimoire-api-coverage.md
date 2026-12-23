@@ -2,7 +2,7 @@
 
 Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any) that implements it.
 
-- **Reference:** spec fetched live from the pinned stack's `/api/openapi.json` (v1.12.0, 387 paths, 507 operations) and the upstream router source read from the same container. Tested range: `1.12.0` only (`GrimoireApiClient.cs`).
+- **Reference:** spec fetched live from the pinned stack's `/api/openapi.json` (v1.12.1, 395 paths, 516 operations) and the upstream router source read from the same container. Tested range: `1.12.1` only (`GrimoireApiClient.cs`).
 - **Perm** column uses Grimoire's roles (`admin` / `gm or admin` / `not guest`); blank = any authenticated user. `?` = a dependency this script could not resolve.
 - **Key** column is the API key permission a route needs (`—`: no key can call it), derived from `backend/api_keys.py` in the same container.
 - ✅ = covered by a CLI command · — = not implemented · 🔒 = internal-only (no user-facing verb); 🔒 rows never count as covered.
@@ -18,11 +18,11 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | armies | 14 / 14 |
 | audio | 16 / 17 |
 | audio-sets | 0 / 5 |
-| auth | 2 / 15 |
+| auth | 2 / 17 |
 | backups | 6 / 6 |
 | bookmarks | 0 / 4 |
-| books | 22 / 27 |
-| campaigns | 99 / 115 |
+| books | 23 / 28 |
+| campaigns | 105 / 121 |
 | characters | 0 / 25 |
 | codex | 0 / 11 |
 | compendium | 0 / 6 |
@@ -53,7 +53,7 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | token-frames | 0 / 2 |
 | tokens | 12 / 12 |
 | users | 0 / 16 |
-| **Total** | **313 / 507** |
+| **Total** | **320 / 516** |
 
 2 operation(s) are internal-only (🔒) and excluded from covered counts.
 
@@ -152,6 +152,8 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | GET | `/api/auth/openid/button-icon` | OIDC login-button icon |  | — | — |
 | GET | `/api/auth/openid/callback` | OIDC callback |  | — | — |
 | POST | `/api/auth/openid/discover` | Fetch OIDC discovery document | admin | — | — |
+| POST | `/api/auth/openid/forget-links` | Forget sign-in links from other providers | admin | — | — |
+| POST | `/api/auth/openid/keep-links` | Keep sign-in links for the current provider | admin | — | — |
 | GET | `/api/auth/openid/login` | Start an OIDC login |  | — | — |
 | POST | `/api/auth/refresh` | Refresh the access token |  | — | 🔒 automatic session renewal (all commands) |
 | GET | `/api/auth/sessions` | List your active sessions |  | — | — |
@@ -208,6 +210,7 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | POST | `/api/books/{book_id}/rescan` | Re-read a book from disk and rebuild its search index | gm or admin | books: write | `books rescan` ✅ |
 | GET | `/api/books/{book_id}/systems` | List the other systems a book appears in | not guest | books: read | `books links list` ✅ |
 | POST | `/api/books/{book_id}/systems` | Show a book on another system's shelf | gm or admin | books: write | `books links add` ✅ |
+| PATCH | `/api/books/{book_id}/systems/{system_id}` | Change a linked book's category on that shelf | gm or admin | books: write | `books links update` ✅ |
 | DELETE | `/api/books/{book_id}/systems/{system_id}` | Take a book off another system's shelf | gm or admin | books: write | `books links remove` ✅ |
 | GET | `/api/books/{book_id}/thumbnail` | Book cover thumbnail |  | books: read | `books thumbnail` ✅ |
 | GET | `/api/books/{book_id}/toc` | PDF table of contents |  | books: read | `books toc` ✅ |
@@ -247,9 +250,9 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | DELETE | `/api/campaigns/{campaign_id}/categories/{category_id}` | Delete a category (mode: uncategorize \| delete_items) |  | campaigns: write | `campaigns categories delete` ✅ |
 | POST | `/api/campaigns/{campaign_id}/convert-to-group` | Convert a personal campaign into a GM-run group campaign |  | campaigns: write | `campaigns convert-to-group` ✅ |
 | GET | `/api/campaigns/{campaign_id}/eligible-members` | List users that can be invited |  | campaigns: read | `campaigns members eligible` ✅ |
-| POST | `/api/campaigns/{campaign_id}/files` | Upload a campaign file (GM); links it as a resource |  | campaigns: write | `campaigns files upload` ✅ |
+| POST | `/api/campaigns/{campaign_id}/files` | Upload a campaign file (owner); links it as a resource |  | campaigns: write | `campaigns files upload` ✅ |
 | GET | `/api/campaigns/{campaign_id}/files/{file_id}` | Download a campaign file (honours resource visibility) |  | campaigns: read | `campaigns files get` ✅ |
-| PUT | `/api/campaigns/{campaign_id}/files/{file_id}/token` | Replace a campaign image with a new version of the token (GM) |  | campaigns: write | — |
+| PUT | `/api/campaigns/{campaign_id}/files/{file_id}/token` | Replace a campaign image with a new version of the token (owner) |  | campaigns: write | — |
 | GET | `/api/campaigns/{campaign_id}/gm-screen` | Get the GM screen's panels |  | campaigns: read | `campaigns gm-screen get` ✅ |
 | POST | `/api/campaigns/{campaign_id}/gm-screen/copy` | Copy another campaign's GM screen |  | campaigns: write | `campaigns gm-screen copy` ✅ |
 | GET | `/api/campaigns/{campaign_id}/gm-screen/export` | Export the GM screen as a board document |  | campaigns: read | `campaigns gm-screen export` ✅ |
@@ -268,7 +271,7 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | DELETE | `/api/campaigns/{campaign_id}/guests/{member_id}` | Remove a guest (deletes the guest account) |  | campaigns: write | `campaigns guests remove` ✅ |
 | POST | `/api/campaigns/{campaign_id}/guests/{member_id}/regenerate` | Regenerate a guest's invite code |  | — | `campaigns guests regenerate` ✅ |
 | GET | `/api/campaigns/{campaign_id}/guests/{member_id}/share-template` | Get share text and links for a guest invite code |  | — | `campaigns guests share` ✅ |
-| POST | `/api/campaigns/{campaign_id}/images` | Upload an image (GM); links it as an image resource for note embedding |  | campaigns: write | `campaigns files upload-image` ✅ |
+| POST | `/api/campaigns/{campaign_id}/images` | Upload an image (owner); links it as an image resource for note embedding |  | campaigns: write | `campaigns files upload-image` ✅ |
 | POST | `/api/campaigns/{campaign_id}/invite` | Invite a player to a GM campaign |  | campaigns: write | `campaigns members invite` ✅ |
 | POST | `/api/campaigns/{campaign_id}/members/{member_id}/art` | Upload a member's character art |  | campaigns: write | `campaigns members art upload` ✅ |
 | GET | `/api/campaigns/{campaign_id}/members/{member_id}/art` | Get a member's character art |  | campaigns: read | `campaigns members art get` ✅ |
@@ -323,11 +326,17 @@ Map of every Grimoire HTTP API operation and the `grimoire-cli` command (if any)
 | GET | `/api/campaigns/{campaign_id}/wiki/templates/{template_id}/export` | Export a note template as a .zip folder |  | campaigns: read | `campaigns wiki templates export` ✅ |
 | POST | `/api/campaigns/{campaign_id}/wiki/templates/{template_id}/use` | Create a wiki page from a note template |  | campaigns: write | `campaigns wiki templates use` ✅ |
 | GET | `/api/campaigns/{campaign_id}/wiki/titles` | Wiki page titles for [[link]] autocomplete |  | campaigns: read | `campaigns wiki titles` ✅ |
+| GET | `/api/campaigns/{campaign_id}/wiki/trash` | List the wiki's trashed pages |  | campaigns: read | `campaigns wiki trash list` ✅ |
+| DELETE | `/api/campaigns/{campaign_id}/wiki/trash/{page_id}` | Delete a trashed wiki page for good |  | campaigns: write | `campaigns wiki trash delete` ✅ |
+| POST | `/api/campaigns/{campaign_id}/wiki/trash/{page_id}/restore` | Restore a trashed wiki page |  | campaigns: write | `campaigns wiki trash restore` ✅ |
 | GET | `/api/campaigns/{campaign_id}/wiki/{page_id}` | Get a wiki page |  | campaigns: read | `campaigns wiki get` ✅ |
 | PATCH | `/api/campaigns/{campaign_id}/wiki/{page_id}` | Update a wiki page |  | campaigns: write | `campaigns wiki update` ✅ |
 | DELETE | `/api/campaigns/{campaign_id}/wiki/{page_id}` | Delete a wiki page |  | campaigns: write | `campaigns wiki delete` ✅ |
 | POST | `/api/campaigns/{campaign_id}/wiki/{page_id}/hide` | Hide a wiki page from your own view |  | campaigns: write | `campaigns wiki hide` ✅ |
 | DELETE | `/api/campaigns/{campaign_id}/wiki/{page_id}/hide` | Un-hide a wiki page you had hidden |  | campaigns: write | `campaigns wiki unhide` ✅ |
+| GET | `/api/campaigns/{campaign_id}/wiki/{page_id}/history` | List a wiki page's earlier versions |  | campaigns: read | `campaigns wiki history list` ✅ |
+| GET | `/api/campaigns/{campaign_id}/wiki/{page_id}/history/{revision_id}` | Get one version of a wiki page |  | campaigns: read | `campaigns wiki history get` ✅ |
+| POST | `/api/campaigns/{campaign_id}/wiki/{page_id}/history/{revision_id}/restore` | Restore a wiki page to one of its versions |  | campaigns: write | `campaigns wiki history restore` ✅ |
 | POST | `/api/campaigns/{campaign_id}/wiki/{page_id}/pins` | Add a pin to a map page |  | campaigns: write | `campaigns wiki pins create` ✅ |
 | PATCH | `/api/campaigns/{campaign_id}/wiki/{page_id}/pins/{pin_id}` | Move or edit a pin on a map page |  | campaigns: write | `campaigns wiki pins update` ✅ |
 | DELETE | `/api/campaigns/{campaign_id}/wiki/{page_id}/pins/{pin_id}` | Remove a pin from a map page |  | campaigns: write | `campaigns wiki pins delete` ✅ |

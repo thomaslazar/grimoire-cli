@@ -35,6 +35,24 @@ public class BookLinksServiceTests
     }
 
     [Fact]
+    public void AddPostsTheCategoryWhenGiven()
+    {
+        var info = Service().AddRequest("b1", "s1", "Supplements");
+        using var reader = new StreamReader(info.Content);
+        Assert.Equal("{\"category\":\"Supplements\",\"system_id\":\"s1\"}", reader.ReadToEnd());
+    }
+
+    [Fact]
+    public void UpdatePatchesTheOneLinksCategory()
+    {
+        var info = Service().UpdateRequest("b1", "s1", "");
+        Assert.Equal(Method.PATCH, info.HttpMethod);
+        Assert.Equal("http://example.test/api/books/b1/systems/s1", Uri(info));
+        using var reader = new StreamReader(info.Content);
+        Assert.Equal("{\"category\":\"\"}", reader.ReadToEnd());
+    }
+
+    [Fact]
     public void RemoveDeletesTheOneLink()
     {
         var info = Service().RemoveRequest("b1", "s1");

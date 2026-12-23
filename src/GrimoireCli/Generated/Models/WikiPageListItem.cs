@@ -15,6 +15,8 @@ namespace GrimoireCli.Generated.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The can_classify property</summary>
+        public bool? CanClassify { get; set; }
         /// <summary>The can_delete property</summary>
         public bool? CanDelete { get; set; }
         /// <summary>The can_edit property</summary>
@@ -136,6 +138,7 @@ namespace GrimoireCli.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "can_classify", n => { CanClassify = n.GetBoolValue(); } },
                 { "can_delete", n => { CanDelete = n.GetBoolValue(); } },
                 { "can_edit", n => { CanEdit = n.GetBoolValue(); } },
                 { "icon", n => { Icon = n.GetObjectValue<global::GrimoireCli.Generated.Models.WikiPageListItem.WikiPageListItem_icon>(global::GrimoireCli.Generated.Models.WikiPageListItem.WikiPageListItem_icon.CreateFromDiscriminatorValue); } },
@@ -160,6 +163,7 @@ namespace GrimoireCli.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("can_classify", CanClassify);
             writer.WriteBoolValue("can_delete", CanDelete);
             writer.WriteBoolValue("can_edit", CanEdit);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.WikiPageListItem.WikiPageListItem_icon>("icon", Icon);

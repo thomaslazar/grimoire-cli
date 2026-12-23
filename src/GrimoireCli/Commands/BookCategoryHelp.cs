@@ -20,5 +20,7 @@ internal static class BookCategoryHelp
             "not 'Supplements'), and is case-sensitive. A Campaigns folder is",
             "adventure under books/ but campaign under armory/. An unmapped folder",
             "becomes its own slug. A book with no category folder is core, or",
-            "uncategorized under a system-agnostic container.");
+            "uncategorized under a system-agnostic container.",
+            "On a system's shelf a linked book matches its link's category instead,",
+            "when the link sets one.");
 }

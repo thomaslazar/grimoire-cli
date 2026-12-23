@@ -51,10 +51,13 @@ rest of this file describes.
   `X-Token-Expired: 1`. A missing or malformed token yields
   `{"detail":"Not authenticated"}` or `{"detail":"Invalid token"}` with **no**
   such header.
-- **Access tokens are not checked against the session table** —
-  `get_current_user` only decodes the JWT (`backend/auth.py`). Revoking a
-  session does not kill tokens already issued; they stand until their own
-  `exp`. The blast radius of a revocation is the next refresh.
+- **Access tokens are checked against the session table on some requests**,
+  as of 1.12.1. A gm or admin token is looked up on every request, a player or
+  guest token only on a non-GET/HEAD/OPTIONS one (`auth.py:426-431`,
+  `_refresh_role` `:436-470`, v1.12.1). A revoked session is a 401 `"Session
+  has ended - please log in again"` and a deleted account a 401 `"User no
+  longer exists"` (`:464`, `:468`); neither carries `X-Token-Expired`. A
+  player's or guest's reads still stand until the token's own `exp`.
 - **Revocation is routine, not exceptional.** A password change revokes all
   other sessions, an admin edit carrying a `revoke_reason` revokes all of a
   user's, and guest promotion or removal from a campaign revoke too. The web UI
@@ -117,8 +120,10 @@ Applies to both `PATCH /api/systems/{id}` and `PATCH /api/books/{id}`
   /api/books/bulk` adds `moved: [{id, relative_path}]` (`:368-383`,
   `:417-442`). The file stays put when its folders already read as the new
   category — a book in `Maps/Some Series/` set to `map` — on a read-only
-  library, and in or into a linked folder (`_relocation_target`,
-  `services/library_fs/moves.py:67-95`, v1.12.0). A failed move is logged and
+  library, in or into a linked folder (`_relocation_target`,
+  `services/library_fs/moves.py:67-95`, v1.12.0), and, as of 1.12.1, when
+  folder-name category inference is off library-wide or by a
+  `.no-auto-category` marker (`moves.py:83-87`, v1.12.1). A failed move is logged and
   the category edit still stands (`_relocate`, `books/core.py:386-414`).
 - **`tags` replace, they don't merge** (`tag_service.sync_tags_from_payload`).
   Tags live in shared tables rather than a column (upstream #235). v1.5.4 had no
@@ -173,7 +178,7 @@ Applies to both `PATCH /api/systems/{id}` and `PATCH /api/books/{id}`
   matches, so a freshly scanned system is excluded from every metadata filter.
   `genre=` tests the `genres` list, not the legacy `genre` string.
 - **`category` on `GET /api/systems/{id}` is case-SENSITIVE**, unlike every other
-  filter. `core.py:302` (v1.12.0) compares with `==` (`b.category == category`) while
+  filter. `core.py:320` (v1.12.1) compares with `==` (`shelf_category(b) == category`) while
   `genre` goes through `_has_value`, which lowercases both sides. So
   `category=Core` returns no books and `category=core` returns them. Verified
   against a running instance.
@@ -182,8 +187,10 @@ Applies to both `PATCH /api/systems/{id}` and `PATCH /api/books/{id}`
   `total_page_count` from `book_links.on_shelf` — own books plus linked ones
   (`core.py:243-244`, v1.12.0) — and `GET /api/systems` adds linked counts to
   each row (`core.py:109-112`, `:397-400` for children). A linked row carries
-  `is_linked: true` and its home system in `linked_from`. `category` and
-  `genre` test a linked book's own values. The automatic cover is picked from
+  `is_linked: true` and its home system in `linked_from`. `genre` tests a
+  linked book's own values; `category`, as of 1.12.1, the link's category when
+  it sets one, else the book's own (`core.py:313-320`, v1.12.1; `GET
+  /api/books?system_id=` likewise, `routers/books/core.py:104-122`). The automatic cover is picked from
   own books only (`core.py:263-266`, `:291-294`).
 - **`GET /api/systems` lists wargames too**, as of 1.11.0: `game_type`
   (`ttrpg` | `wargame`) narrows it, and omitted means both (`core.py:55-61`,
@@ -716,7 +723,7 @@ the 1.8.0 stack; re-read at `v1.11.0`. Backs `systems books list`, `folder-count
 ## Book links
 
 Read from `backend/routers/books/links.py` and `services/book_links.py` at tag
-`v1.11.0`. Backs `books links list|add|remove`.
+`v1.11.0`; `category` at `v1.12.1`. Backs `books links list|add|update|remove`.
 
 - **A link shows a book on a second system's shelf**; it never changes who may
   open it. All three routes answer the book's other systems, sorted by name
@@ -728,6 +735,15 @@ Read from `backend/routers/books/links.py` and `services/book_links.py` at tag
   (`book_links.py:144-148`).
 - **`remove` 404s** with `"The book is not linked to that system"` when no such
   link exists (`links.py:65`).
+- **A link can file the book under its own category on that shelf**, as of
+  1.12.1 (issue #1062). `add` takes an optional `category`; `PATCH
+  /api/books/{id}/systems/{system_id}` (`update`) requires one, and null or
+  blank puts the book back under its own (`_book_link_schemas.py:54-71`,
+  v1.12.1). It is trimmed, at most 100 characters and held to a book
+  category's name rules (`:13`, `:34-51`). The book's own category and file
+  are untouched; `update` 404s an unlinked system (`links.py:53-68`). Adding
+  an existing link leaves it, category included (`book_links.py:198-204`).
+  Every response row carries `category`, null for the book's own.
 - **Lists leave out systems hidden from the caller**, and the book's own system
   (`book_links.py:118-133`).
 
@@ -1112,8 +1128,10 @@ tag `v1.7.0`; the upload conflict policy re-read at `v1.8.0`.
   and game type**, as of 1.11.0 (`_relink`, `moves.py:397-411`, v1.12.0):
   both change only when the destination resolves to a known system, so a book
   moved from `books/` into a new `armory/` folder stays a role-playing book on
-  its old shelf until a rescan re-homes it. `category` follows the destination
-  regardless. A wargame book's factions — moved from or to the armory — are
+  its old shelf until a rescan re-homes it. `category` follows the destination,
+  unless folder-name inference is off there: then the book keeps its category,
+  except that a change of game type makes it uncategorized
+  (`moves.py:460-469`, v1.12.1). A wargame book's factions — moved from or to the armory — are
   replaced by those its new folders name, created as the scanner would; with
   no registered wargame system there they are emptied (`_relink_factions`,
   `:436-451`).
@@ -1771,9 +1789,17 @@ Read from `backend/routers/campaigns/` at tag `v1.7.2`, and verified against the
   `assert_can_manage` (`_helpers.py:182-201`, v1.10.0): 403 unless the caller owns the
   campaign — no admin override — and the owner's campaign access is enabled and
   the campaign is not archived. None of it is a route dependency, so no
-  campaign command carries a role tag. The upload route's description says "GM
-  or admin role required" (`__init__.py:539`, v1.10.0); the handler calls
-  `assert_can_manage` (`uploads.py:615`, v1.9.1), so it is owner only.
+  campaign command carries a role tag. As of 1.12.1, bringing people in —
+  `members invite`, `members eligible`, `guests create` — also needs the owner
+  to be gm or admin, checked in the handler, and is a 400 on a personal
+  campaign (`assert_can_add_people`, `members.py:33-47`, v1.12.1).
+- **Membership answers are the invitee's own**, as of 1.12.1: only the invited
+  user may send `status` (403 otherwise, `members.py:137-139`). `accepted`
+  needs an open invitation (409); `declined` deletes the row — leaving, for a
+  member — and answers `{"user_id", "status": "declined"}` (`:165-173`). A
+  user who declined can be invited again; a guest account cannot be invited
+  (400) (`:97`, `:109-116`). A departing member's or guest's characters leave
+  the campaign with GM edit turned off (`detach_member_characters`, `:50-63`).
 - **The campaign storage total counts token-editor source art**, as of 1.12.0:
   `campaign_upload_bytes` adds the device art kept with member, owner and
   file tokens to the files' sizes, so `files upload` and `images upload` can
@@ -1839,9 +1865,9 @@ Read from `backend/routers/campaigns/` at tag `v1.7.2`, and verified against the
   availability, member art, token and sheet — checked only the archive. The
   exceptions are marked `writable_while`: archive/unarchive and delete run while
   archived (`core.py:354,385`, v1.12.0); member status runs while access is disabled and
-  then allows only a pure decline (`members.py:63`, `:75-83`); member remove
+  then allows only a pure decline (`members.py:123`, `:140-148`, v1.12.1); member remove
   always runs and re-checks only the owner removing someone else
-  (`members.py:130`, `:145`); wiki hide/unhide always run (`wiki.py:554,592`,
+  (`members.py:207`, `:223`, v1.12.1); wiki hide/unhide always run (`wiki.py:554,592`,
   v1.12.0), though as of 1.11.1 unhide 403s a non-member (`wiki.py:610-612`).
 - **Sharing with an unknown user id is a 400**, as of 1.11.0:
   `require_known_users` (`_helpers.py:240-252`, v1.12.0) answers "Can't share
@@ -1878,7 +1904,12 @@ at tag `v1.8.0`; starred items verified against the 1.8.0 stack. Backs
   handlers. Reading needs campaign membership. Editing: the author; any member
   for a `group` page; write-shared users for a `members` page — campaign
   ownership alone grants nothing (`_wiki_helpers.py:69-88`, v1.9.1). Deleting: the
-  author only (`:91-99`). Only the author changes `visibility` or sharing.
+  author; as of 1.12.1 also the campaign owner, on a page they can see whose
+  author is gone or that is an empty top-level stub (`can_delete_page`,
+  `_wiki_helpers.py:180-214`, v1.12.1). Only the author changes `visibility`
+  or sharing — on an author-less page the owner, who becomes its author
+  (`acts_as_author`, `:167-177`; `_claim_authorless`, `wiki.py:397`, `:517`,
+  `:578`).
 - **A personal campaign stores every page as `gm`** whatever is sent, and
   refuses `hide` with a 409 (`wiki.py:262-330`, `:519-554`, v1.9.1).
 - **Locked campaigns refuse create, update, delete and reorder**: 409 while
@@ -1924,7 +1955,19 @@ at tag `v1.8.0`; starred items verified against the 1.8.0 stack. Backs
   `[[npc:goblin]]` — is a title and gets a stub. As of 1.11.0 a `[[…]]` inside
   a fenced code block neither links nor stubs (`iter_links`,
   `text/wikilinks.py`, v1.11.0), and a stub's title has `|`, `[`, `]` and line
-  breaks collapsed to spaces (`clean_title`, `_wiki_helpers.py:256`).
+  breaks collapsed to spaces (`clean_title`, `_wiki_helpers.py:256`). As of
+  1.12.1 a link found only inside `||…||` makes a `gm` stub, and only on the
+  owner's save; one save makes at most 50 stubs, later ones on a later save
+  (`rebuild_links`, `_wiki_helpers.py:393`, `:448`, `:460`, v1.12.1). An
+  `autosave` save makes none (`wiki.py:386-389`, `:591-594`).
+- **`autosave` and `base_body`**, new in 1.12.1. `autosave: true` on create
+  forces `gm` visibility (`wiki.py:345`); on update of a group campaign's page
+  it is a 409 unless the page is and stays `gm` (`:450-456`). `base_body` is
+  the body the edit started from; when the stored body no longer reads that
+  way — for a non-owner, with secrets stripped and their pipes escaped — the
+  update is a 412 `"This page was changed somewhere else"` (`:457-465`).
+  `body` and `base_body` are normalised to `\n` line endings first
+  (`clean_wiki_body`, `_schemas.py:153-167`).
 - **Embeds are never links.\*** `[[book:<id>]]`, `[[book:<id>:<page>]]`,
   `[[map:<id>]]`, `[[token:<id>]]`, `[[audio:<id>]]`, `[[model:<id>]]` take
   library ids; `[[image:<file-id>]]` and `[[file:<file-id>]]` take campaign file
@@ -1935,7 +1978,10 @@ at tag `v1.8.0`; starred items verified against the 1.8.0 stack. Backs
   page where the rewrite would re-pair the GM's `||` markers keeps its old link
   text (`_wiki_helpers.py:401-413`, v1.12.0).
 - **Delete moves children up to the deleted page's parent**, and an unknown page
-  id is a silent 204 (`wiki.py:467-516`, v1.9.1).
+  id is a silent 204 (`wiki.py:467-516`, v1.9.1). As of 1.12.1 a non-member is
+  a 403 first (`wiki.py:609`), and the page goes to the trash (below) with its
+  pins recorded so a restore brings them back (`wiki.py:647`,
+  `wiki_trash.py:60-110`, v1.12.1).
 - **`||text||` belongs to the campaign owner** (`_helpers.py:15-64`, v1.12.0). `get`
   strips it for anyone else, leaving no marker; a non-owner's `||…||` is stored
   as literal text; a non-owner's save re-weaves stored secrets by position
@@ -1953,6 +1999,39 @@ at tag `v1.8.0`; starred items verified against the 1.8.0 stack. Backs
 - **Reorder re-deals only the slots of pages the caller can edit**; unknown,
   invisible and read-only ids are dropped and keep their slots
   (`wiki.py:100-167`, v1.9.1).
+
+### Wiki trash and history
+
+Read from `backend/routers/campaigns/wiki_trash.py`, `wiki_history.py` and
+`services/campaigns/wiki_history.py` at tag `v1.12.1`. Backs `campaigns wiki
+trash` and `campaigns wiki history`. No route carries a role dependency
+(`_routes_wiki.py:96-116`, `:229-249`); every write still meets the
+campaign's archived/locked guard.
+
+- **A deleted page stays in the trash 30 days** (`TRASH_DAYS`,
+  `services/campaigns/wiki_history.py:26`); expired rows are purged when the
+  trash is listed (`wiki_trash.py:174`). Listing needs campaign membership and
+  shows only pages the caller could read, newest delete first (`:165-197`).
+- **Purge (`DELETE .../trash/{page_id}`)** is for whoever could delete the
+  page; restore also for whoever deleted it (`_TrashAccess`,
+  `wiki_trash.py:142-152`). A trashed page the caller can't read is a 404
+  (`:200-210`). Purge takes the page's history with it (`:368-381`).
+- **Restore brings the page back under its own id**, with its shares and pins;
+  under its old parent only if that still exists and the caller can edit it,
+  else at the top level (`_restore_parent`, `:220-229`). 409 when a page with
+  that id is already in the wiki (`:327`).
+- **History lists versions the caller may read, newest first**: one saved while
+  the page was `gm` is for its author alone, one saved while `members` for the
+  author and those it was shared with; another is a 404 (`_revision_visible`,
+  `wiki_history.py:39-60`). Non-owners read bodies without secrets (`:126`).
+- **One page keeps at most 200 versions** (`MAX_REVISIONS_PER_PAGE`,
+  `services/campaigns/wiki_history.py:23`), and saves by the same editor at the
+  same visibility within 10 minutes of a version's first save replace it
+  (`COALESCE_WINDOW`, `:20`, `:116-124`).
+- **Restoring a version is a save** with that version's title and body, as the
+  caller reads it: a non-owner restores the text they can see and the owner's
+  current secrets are woven back in. It never merges into the previous version,
+  so it can be undone (`restore_revision`, `wiki_history.py:134-156`).
 
 ### Session notes are legacy
 
@@ -1988,8 +2067,8 @@ Read from `backend/routers/campaigns/schedule.py`, `calendar.py` and
   only (`schedule.py:392-394`, v1.12.0); before, any admin too.
 - **`availability` `user_id` sets another member's row.**
   `AvailabilityUpdate.user_id` is `Optional[str]` (`_schemas.py:181`, v1.9.1);
-  the owner or any admin may name another user, anyone else is a 403
-  (`schedule.py:242-248`, v1.10.0). As of 1.11.1 a user who is neither the
+  as of 1.12.1 only the owner may name another user, anyone else is a 403
+  (`schedule.py:333-336`, v1.12.1); `is_cancelled` likewise (`:347-349`). As of 1.11.1 a user who is neither the
   owner nor an accepted member is a 404 (`schedule.py:336-339`, v1.12.0).
 - **`frequency: rotation`**, new in 1.12.0, takes `rotation`, one weekday list
   per week of a 2-4 week cycle, and `rotation_reference`, a date in the cycle's
@@ -2103,6 +2182,10 @@ Cites are relative to `backend/`; `A/` is `routers/armies/`, `L/` is
   "League not found"; a member who is not the organiser gets 403 on a
   manage route (`L/_helpers.py:39-46`, v1.11.0). An admin counts as organiser of
   every league (`L/_helpers.py:31-32`, v1.11.0), and so does the creator.
+  As of 1.12.1 adding people — `eligible`, `members add`, `guests create` —
+  also needs the organiser to be gm or admin now, else 403 "Only GMs and
+  admins can add people to a league" (`get_league_to_add_people`,
+  `L/_helpers.py:49-59`; `L/core.py:118`, `:135`; `L/guests.py:123`, v1.12.1).
 - **The organiser is not a member until added**, so is absent from the standings
   and cannot play a game (`L/core.py:46-52`, v1.11.0). `points_limit` is stored,
   never enforced.

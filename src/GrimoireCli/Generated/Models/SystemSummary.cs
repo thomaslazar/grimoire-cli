@@ -53,6 +53,10 @@ namespace GrimoireCli.Generated.Models
 #else
         public global::GrimoireCli.Generated.Models.SystemSummary.SystemSummary_codex_id CodexId { get; set; }
 #endif
+        /// <summary>The collection_book_count property</summary>
+        public int? CollectionBookCount { get; set; }
+        /// <summary>The collection_page_count property</summary>
+        public int? CollectionPageCount { get; set; }
         /// <summary>The container_kind property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -269,6 +273,8 @@ namespace GrimoireCli.Generated.Models
                 { "character_builder_urls", n => { CharacterBuilderUrls = n.GetCollectionOfObjectValues<global::GrimoireCli.Generated.Models.LinkRef>(global::GrimoireCli.Generated.Models.LinkRef.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "child_count", n => { ChildCount = n.GetIntValue(); } },
                 { "codex_id", n => { CodexId = n.GetObjectValue<global::GrimoireCli.Generated.Models.SystemSummary.SystemSummary_codex_id>(global::GrimoireCli.Generated.Models.SystemSummary.SystemSummary_codex_id.CreateFromDiscriminatorValue); } },
+                { "collection_book_count", n => { CollectionBookCount = n.GetIntValue(); } },
+                { "collection_page_count", n => { CollectionPageCount = n.GetIntValue(); } },
                 { "container_kind", n => { ContainerKind = n.GetStringValue(); } },
                 { "cover_book_id", n => { CoverBookId = n.GetObjectValue<global::GrimoireCli.Generated.Models.SystemSummary.SystemSummary_cover_book_id>(global::GrimoireCli.Generated.Models.SystemSummary.SystemSummary_cover_book_id.CreateFromDiscriminatorValue); } },
                 { "cover_image", n => { CoverImage = n.GetObjectValue<global::GrimoireCli.Generated.Models.SystemSummary.SystemSummary_cover_image>(global::GrimoireCli.Generated.Models.SystemSummary.SystemSummary_cover_image.CreateFromDiscriminatorValue); } },
@@ -313,6 +319,8 @@ namespace GrimoireCli.Generated.Models
             writer.WriteCollectionOfObjectValues<global::GrimoireCli.Generated.Models.LinkRef>("character_builder_urls", CharacterBuilderUrls);
             writer.WriteIntValue("child_count", ChildCount);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.SystemSummary.SystemSummary_codex_id>("codex_id", CodexId);
+            writer.WriteIntValue("collection_book_count", CollectionBookCount);
+            writer.WriteIntValue("collection_page_count", CollectionPageCount);
             writer.WriteStringValue("container_kind", ContainerKind);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.SystemSummary.SystemSummary_cover_book_id>("cover_book_id", CoverBookId);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.SystemSummary.SystemSummary_cover_image>("cover_image", CoverImage);

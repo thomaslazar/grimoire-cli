@@ -20,7 +20,9 @@ internal static class WikiPageHelp
             "so case and punctuation make no second page.",
             "Saving creates an empty stub for each unpinned [[Title]] whose slug",
             "matches no page, with this page's visibility; a pinned link to a missing",
-            "page creates none. Renaming a page rewrites links to its old title.",
+            "page creates none. A link only inside ||…|| makes a gm stub, and only on",
+            "the owner's save. At most 50 stubs per save; autosave makes none.",
+            "Renaming a page rewrites links to its old title.",
             "[[…]] inside a fenced code block is literal: no link, no stub.",
             "A title holding |, [, ] or a line break is a 400; a body over 1,000,000",
             "characters is a 422.",
@@ -45,7 +47,8 @@ internal static class WikiPageHelp
             "note); group — every member, and every member can edit; members — the",
             "author plus shared_user_ids (read) and shared_write_user_ids (read and",
             "write); an unknown user id is a 400. Only the author changes visibility",
-            "or sharing.",
+            "or sharing; on a page whose author is gone, the campaign owner, who",
+            "becomes its author.",
             "Omitted on create, it is gm. A personal campaign stores every page as gm.");
     }
 }

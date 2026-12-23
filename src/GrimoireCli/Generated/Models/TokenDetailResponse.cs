@@ -85,6 +85,8 @@ namespace GrimoireCli.Generated.Models
         public bool? IsExplicit { get; set; }
         /// <summary>The is_missing property</summary>
         public bool? IsMissing { get; set; }
+        /// <summary>The is_video property</summary>
+        public bool? IsVideo { get; set; }
         /// <summary>The pixel_height property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -205,6 +207,7 @@ namespace GrimoireCli.Generated.Models
         public TokenDetailResponse()
         {
             AdditionalData = new Dictionary<string, object>();
+            IsVideo = false;
             VariantCount = 0;
         }
         /// <summary>
@@ -236,6 +239,7 @@ namespace GrimoireCli.Generated.Models
                 { "is_archive", n => { IsArchive = n.GetBoolValue(); } },
                 { "is_explicit", n => { IsExplicit = n.GetBoolValue(); } },
                 { "is_missing", n => { IsMissing = n.GetBoolValue(); } },
+                { "is_video", n => { IsVideo = n.GetBoolValue(); } },
                 { "pixel_height", n => { PixelHeight = n.GetObjectValue<global::GrimoireCli.Generated.Models.TokenDetailResponse.TokenDetailResponse_pixel_height>(global::GrimoireCli.Generated.Models.TokenDetailResponse.TokenDetailResponse_pixel_height.CreateFromDiscriminatorValue); } },
                 { "pixel_width", n => { PixelWidth = n.GetObjectValue<global::GrimoireCli.Generated.Models.TokenDetailResponse.TokenDetailResponse_pixel_width>(global::GrimoireCli.Generated.Models.TokenDetailResponse.TokenDetailResponse_pixel_width.CreateFromDiscriminatorValue); } },
                 { "relative_path", n => { RelativePath = n.GetStringValue(); } },
@@ -271,6 +275,7 @@ namespace GrimoireCli.Generated.Models
             writer.WriteBoolValue("is_archive", IsArchive);
             writer.WriteBoolValue("is_explicit", IsExplicit);
             writer.WriteBoolValue("is_missing", IsMissing);
+            writer.WriteBoolValue("is_video", IsVideo);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.TokenDetailResponse.TokenDetailResponse_pixel_height>("pixel_height", PixelHeight);
             writer.WriteObjectValue<global::GrimoireCli.Generated.Models.TokenDetailResponse.TokenDetailResponse_pixel_width>("pixel_width", PixelWidth);
             writer.WriteStringValue("relative_path", RelativePath);

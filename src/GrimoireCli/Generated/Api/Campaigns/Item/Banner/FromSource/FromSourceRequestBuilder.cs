@@ -34,7 +34,7 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item.Banner.FromSource
         {
         }
         /// <summary>
-        /// Copies an image Grimoire already holds — a campaign file, library map or token, book cover, or audio artwork — into the campaign banner. Body: {source_type, source_id}. The caller must be able to read the source in its own right. Campaign owner or GM required.
+        /// Copies an image Grimoire already holds — a campaign file, library map or token, book cover, or audio artwork — into the campaign banner. Body: {source_type, source_id}. The caller must be able to read the source in its own right. Only the campaign&apos;s owner may set it.
         /// </summary>
         /// <returns>A <see cref="global::GrimoireCli.Generated.Models.BannerUploadOut"/></returns>
         /// <param name="body">Set the banner from an image Grimoire already holds (issue #286).`source_type` is one of the kinds `services.image_source.SOURCE_TYPES`accepts; `campaign_file` resolves against this campaign&apos;s own uploads.</param>
@@ -59,7 +59,7 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item.Banner.FromSource
             return await RequestAdapter.SendAsync<global::GrimoireCli.Generated.Models.BannerUploadOut>(requestInfo, global::GrimoireCli.Generated.Models.BannerUploadOut.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Copies an image Grimoire already holds — a campaign file, library map or token, book cover, or audio artwork — into the campaign banner. Body: {source_type, source_id}. The caller must be able to read the source in its own right. Campaign owner or GM required.
+        /// Copies an image Grimoire already holds — a campaign file, library map or token, book cover, or audio artwork — into the campaign banner. Body: {source_type, source_id}. The caller must be able to read the source in its own right. Only the campaign&apos;s owner may set it.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Set the banner from an image Grimoire already holds (issue #286).`source_type` is one of the kinds `services.image_source.SOURCE_TYPES`accepts; `campaign_file` resolves against this campaign&apos;s own uploads.</param>

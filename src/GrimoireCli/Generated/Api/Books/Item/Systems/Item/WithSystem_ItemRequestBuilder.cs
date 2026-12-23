@@ -36,17 +36,17 @@ namespace GrimoireCli.Generated.Api.Books.Item.Systems.Item
         /// <summary>
         /// Removes one link. The book stays on its own system&apos;s shelf. 404 when it was not linked there. GM or admin role required. Returns the book&apos;s links.
         /// </summary>
-        /// <returns>A List&lt;global::GrimoireCli.Generated.Models.LinkedSystemRef&gt;</returns>
+        /// <returns>A List&lt;global::GrimoireCli.Generated.Models.BookSystemLinkRef&gt;</returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::GrimoireCli.Generated.Models.HTTPValidationError">When receiving a 422 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<List<global::GrimoireCli.Generated.Models.LinkedSystemRef>?> DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<List<global::GrimoireCli.Generated.Models.BookSystemLinkRef>?> DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<List<global::GrimoireCli.Generated.Models.LinkedSystemRef>> DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<List<global::GrimoireCli.Generated.Models.BookSystemLinkRef>> DeleteAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToDeleteRequestInformation(requestConfiguration);
@@ -54,7 +54,33 @@ namespace GrimoireCli.Generated.Api.Books.Item.Systems.Item
             {
                 { "422", global::GrimoireCli.Generated.Models.HTTPValidationError.CreateFromDiscriminatorValue },
             };
-            var collectionResult = await RequestAdapter.SendCollectionAsync<global::GrimoireCli.Generated.Models.LinkedSystemRef>(requestInfo, global::GrimoireCli.Generated.Models.LinkedSystemRef.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            var collectionResult = await RequestAdapter.SendCollectionAsync<global::GrimoireCli.Generated.Models.BookSystemLinkRef>(requestInfo, global::GrimoireCli.Generated.Models.BookSystemLinkRef.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return collectionResult?.AsList();
+        }
+        /// <summary>
+        /// Files the book under another category on the linked system&apos;s shelf only. Body: {category}; null or blank puts it back under the book&apos;s own. The book&apos;s own category and file are untouched. 404 when it is not linked there. GM or admin role required. Returns the book&apos;s links.
+        /// </summary>
+        /// <returns>A List&lt;global::GrimoireCli.Generated.Models.BookSystemLinkRef&gt;</returns>
+        /// <param name="body">Change the category a linked book stands under on that shelf.</param>
+        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::GrimoireCli.Generated.Models.HTTPValidationError">When receiving a 422 status code</exception>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public async Task<List<global::GrimoireCli.Generated.Models.BookSystemLinkRef>?> PatchAsync(global::GrimoireCli.Generated.Models.BookSystemLinkUpdate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#nullable restore
+#else
+        public async Task<List<global::GrimoireCli.Generated.Models.BookSystemLinkRef>> PatchAsync(global::GrimoireCli.Generated.Models.BookSystemLinkUpdate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        {
+#endif
+            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
+            var requestInfo = ToPatchRequestInformation(body, requestConfiguration);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "422", global::GrimoireCli.Generated.Models.HTTPValidationError.CreateFromDiscriminatorValue },
+            };
+            var collectionResult = await RequestAdapter.SendCollectionAsync<global::GrimoireCli.Generated.Models.BookSystemLinkRef>(requestInfo, global::GrimoireCli.Generated.Models.BookSystemLinkRef.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
             return collectionResult?.AsList();
         }
         /// <summary>
@@ -77,6 +103,28 @@ namespace GrimoireCli.Generated.Api.Books.Item.Systems.Item
             return requestInfo;
         }
         /// <summary>
+        /// Files the book under another category on the linked system&apos;s shelf only. Body: {category}; null or blank puts it back under the book&apos;s own. The book&apos;s own category and file are untouched. 404 when it is not linked there. GM or admin role required. Returns the book&apos;s links.
+        /// </summary>
+        /// <returns>A <see cref="RequestInformation"/></returns>
+        /// <param name="body">Change the category a linked book stands under on that shelf.</param>
+        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public RequestInformation ToPatchRequestInformation(global::GrimoireCli.Generated.Models.BookSystemLinkUpdate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        {
+#nullable restore
+#else
+        public RequestInformation ToPatchRequestInformation(global::GrimoireCli.Generated.Models.BookSystemLinkUpdate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        {
+#endif
+            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
+            var requestInfo = new RequestInformation(Method.PATCH, UrlTemplate, PathParameters);
+            requestInfo.Configure(requestConfiguration);
+            requestInfo.Headers.TryAdd("Accept", "application/json");
+            requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);
+            return requestInfo;
+        }
+        /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
         /// <returns>A <see cref="global::GrimoireCli.Generated.Api.Books.Item.Systems.Item.WithSystem_ItemRequestBuilder"/></returns>
@@ -91,6 +139,14 @@ namespace GrimoireCli.Generated.Api.Books.Item.Systems.Item
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class WithSystem_ItemRequestBuilderDeleteRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        {
+        }
+        /// <summary>
+        /// Configuration for the request such as headers, query parameters, and middleware options.
+        /// </summary>
+        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class WithSystem_ItemRequestBuilderPatchRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

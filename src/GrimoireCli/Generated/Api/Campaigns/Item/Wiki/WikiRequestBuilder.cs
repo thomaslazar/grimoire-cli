@@ -7,6 +7,7 @@ using GrimoireCli.Generated.Api.Campaigns.Item.Wiki.Reorder;
 using GrimoireCli.Generated.Api.Campaigns.Item.Wiki.Search;
 using GrimoireCli.Generated.Api.Campaigns.Item.Wiki.Templates;
 using GrimoireCli.Generated.Api.Campaigns.Item.Wiki.Titles;
+using GrimoireCli.Generated.Api.Campaigns.Item.Wiki.Trash;
 using GrimoireCli.Generated.Models;
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
@@ -53,6 +54,11 @@ namespace GrimoireCli.Generated.Api.Campaigns.Item.Wiki
         public global::GrimoireCli.Generated.Api.Campaigns.Item.Wiki.Titles.TitlesRequestBuilder Titles
         {
             get => new global::GrimoireCli.Generated.Api.Campaigns.Item.Wiki.Titles.TitlesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The trash property</summary>
+        public global::GrimoireCli.Generated.Api.Campaigns.Item.Wiki.Trash.TrashRequestBuilder Trash
+        {
+            get => new global::GrimoireCli.Generated.Api.Campaigns.Item.Wiki.Trash.TrashRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>Gets an item from the GrimoireCli.Generated.api.campaigns.item.wiki.item collection</summary>
         /// <param name="position">Unique identifier of the item</param>

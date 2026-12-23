@@ -13,8 +13,9 @@ public class BookLinksCommandTests
     [Theory]
     [InlineData("list")]
     [InlineData("add")]
+    [InlineData("update")]
     [InlineData("remove")]
-    public void TheLinksSubgroupHostsItsThreeVerbs(string leaf)
+    public void TheLinksSubgroupHostsItsVerbs(string leaf)
         => Assert.Contains(leaf, Links().Subcommands.Select(c => c.Name));
 
     [Fact]
@@ -25,12 +26,15 @@ public class BookLinksCommandTests
         Assert.Empty(books.Parse(["links", "list", "--id", "b1"]).Errors);
         Assert.NotEmpty(books.Parse(["links", "add", "--id", "b1"]).Errors);
         Assert.Empty(books.Parse(["links", "add", "--id", "b1", "--system-id", "s1"]).Errors);
+        Assert.NotEmpty(books.Parse(["links", "update", "--id", "b1", "--system-id", "s1"]).Errors);
+        Assert.Empty(books.Parse(["links", "update", "--id", "b1", "--system-id", "s1", "--category", ""]).Errors);
         Assert.NotEmpty(books.Parse(["links", "remove", "--id", "b1"]).Errors);
         Assert.Empty(books.Parse(["links", "remove", "--id", "b1", "--system-id", "s1"]).Errors);
     }
 
     [Theory]
     [InlineData("add")]
+    [InlineData("update")]
     [InlineData("remove")]
     public void WritesNeedGmOrAdmin(string leaf)
     {

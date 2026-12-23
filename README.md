@@ -233,7 +233,8 @@ grimoire-cli config set server https://grimoire.example.com
 | `books get --id <id>` | Get one book |
 | `books update --id <id> {--input <file> \| --stdin}` | Update one book's metadata (gm or admin) |
 | `books links list --id <id>` | Systems a book is linked onto |
-| `books links add --id <id> --system-id <id>` | Link a book onto another system's shelf (gm or admin) |
+| `books links add --id <id> --system-id <id> [--category <name>]` | Link a book onto another system's shelf (gm or admin) |
+| `books links update --id <id> --system-id <id> --category <name>` | File a linked book under another category on that shelf (gm or admin) |
 | `books links remove --id <id> --system-id <id>` | Take a book off another system's shelf (gm or admin) |
 | `books batch-update {--input <file> \| --stdin}` | Update many books in one transaction; exit 3 if partial (gm or admin) |
 | `books batch-tag {--input <file> \| --stdin}` | Add tags to many books, additively; exit 3 if partial (gm or admin) |
@@ -461,7 +462,7 @@ grimoire-cli config set server https://grimoire.example.com
 | `campaigns wiki get --id <campaign-id> --page-id <page-id>` | Get one wiki page with its body and backlinks |
 | `campaigns wiki create --id <campaign-id> {--input <file> \| --stdin}` | Create a wiki page |
 | `campaigns wiki update --id <campaign-id> --page-id <page-id> {--input <file> \| --stdin}` | Update a wiki page |
-| `campaigns wiki delete --id <campaign-id> --page-id <page-id>` | Delete a wiki page (author only) |
+| `campaigns wiki delete --id <campaign-id> --page-id <page-id>` | Move a wiki page to the trash (author only) |
 | `campaigns wiki search --id <campaign-id> --query <text>` | Search wiki page titles and bodies |
 | `campaigns wiki titles --id <campaign-id>` | Page ids, titles and headings for writing links |
 | `campaigns wiki reorder --id <campaign-id> --ordered-ids <page-id>...` | Set the manual order of wiki pages |
@@ -482,6 +483,12 @@ grimoire-cli config set server https://grimoire.example.com
 | `campaigns wiki pins create --id <campaign-id> --page-id <page-id> --x <0-1> --y <0-1> [--label <text>] [--target-page-id <page-id> \| --target-title <title>] [--icon <icon>] [--icon-color <colour>] [--visibility <page\|gm>]` | Add a pin to a map page |
 | `campaigns wiki pins update --id <campaign-id> --page-id <page-id> --pin-id <pin-id> [--x <0-1>] [--y <0-1>] [--label <text>] [--target-page-id <page-id>] [--target-title <title>] [--icon <icon>] [--icon-color <colour>] [--visibility <page\|gm>]` | Move or edit a pin on a map page |
 | `campaigns wiki pins delete --id <campaign-id> --page-id <page-id> --pin-id <pin-id>` | Remove a pin from a map page |
+| `campaigns wiki history list --id <campaign-id> --page-id <page-id>` | List a wiki page's earlier versions |
+| `campaigns wiki history get --id <campaign-id> --page-id <page-id> --revision-id <revision-id>` | Get one version of a wiki page |
+| `campaigns wiki history restore --id <campaign-id> --page-id <page-id> --revision-id <revision-id>` | Restore a wiki page to one of its versions |
+| `campaigns wiki trash list --id <campaign-id>` | List trashed wiki pages |
+| `campaigns wiki trash restore --id <campaign-id> --page-id <page-id>` | Put a trashed wiki page back |
+| `campaigns wiki trash delete --id <campaign-id> --page-id <page-id>` | Delete a trashed wiki page for good |
 | `campaigns gm-screen get --id <campaign-id>` | Get the GM screen's panels |
 | `campaigns gm-screen party --id <campaign-id>` | The party's characters and values for the GM screen |
 | `campaigns gm-screen export --id <campaign-id>` | Export the board as a document import reads |
@@ -605,7 +612,7 @@ Verified API behaviour worth reading before designing a command: [docs/grimoire-
 
 ## Compatibility
 
-Requires Grimoire **v1.12.0**. The CLI warns on login if the server reports a version outside that range. See [docs/grimoire-compatibility.md](docs/grimoire-compatibility.md) for the version matrix and the bump procedure.
+Requires Grimoire **v1.12.1**. The CLI warns on login if the server reports a version outside that range. See [docs/grimoire-compatibility.md](docs/grimoire-compatibility.md) for the version matrix and the bump procedure.
 
 ## License
 

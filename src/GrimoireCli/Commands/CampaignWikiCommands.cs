@@ -26,6 +26,8 @@ public static class CampaignWikiCommands
         command.Subcommands.Add(CreateImportCommand());
         command.Subcommands.Add(CampaignWikiTemplateCommands.Create());
         command.Subcommands.Add(CampaignWikiPinsCommands.Create());
+        command.Subcommands.Add(CampaignWikiHistoryCommands.Create());
+        command.Subcommands.Add(CampaignWikiTrashCommands.Create());
         return command;
     }
 
@@ -154,7 +156,7 @@ public static class CampaignWikiCommands
             "Needs campaign membership. An empty title becomes Untitled; parent_id",
             "must be a page you can edit.",
             "",
-            "shared_user_ids: at most 500."]);
+            "shared_user_ids: at most 500. autosave: true makes the page author-only."]);
         command.AddExamples(
             "echo '{\"title\":\"Baron Valdric\",\"body\":\"Rules [[Thornwall]].\",\"visibility\":\"group\"}' | grimoire-cli campaigns wiki create --id <campaign-id> --stdin",
             "jq -n --rawfile body npc.md '{title:\"Baron Valdric\",body:$body}' | grimoire-cli campaigns wiki create --id <campaign-id> --stdin");
@@ -195,7 +197,9 @@ public static class CampaignWikiCommands
             "level; \"\" clears icon and icon_color. Needs edit access (see",
             "Visibility).",
             "",
-            "shared_user_ids: at most 500."]);
+            "shared_user_ids: at most 500. base_body: the body as you read it; 412 if",
+            "the page has changed since. autosave: 409 on a page others can see.",
+            "Saves by one user within 10 minutes merge into one history version."]);
         command.AddExamples(
             "echo '{\"title\":\"Baron Valdric the Grey\"}' | grimoire-cli campaigns wiki update --id <campaign-id> --page-id <page-id> --stdin");
         command.AddRequestShape<Generated.Models.WikiPageUpdate>();
@@ -228,9 +232,11 @@ public static class CampaignWikiCommands
         var command = new Command("delete", "Delete a wiki page") { idOption, pageIdOption };
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
             [.. Locked, "",
-            "Author only. The page's children move up to its parent. An unknown",
-            "page id succeeds silently. Map pins pointing at it are unlinked, made",
-            "GM-only or deleted."]);
+            "Author only; the campaign owner too, on a page they can see whose author",
+            "is gone or on an empty top-level stub. 403 for a non-member.",
+            "Moves the page to the trash for 30 days, with its history.",
+            "The page's children move up to its parent. An unknown page id succeeds",
+            "silently. Map pins pointing at it are unlinked, made GM-only or deleted."]);
         command.AddExamples("grimoire-cli campaigns wiki delete --id <campaign-id> --page-id <page-id>");
         command.SetAction(async (parseResult, cancellationToken) =>
         {

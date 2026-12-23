@@ -47,19 +47,19 @@ namespace GrimoireCli.Generated.Api.Books.Item.Systems
         {
         }
         /// <summary>
-        /// The systems whose shelves this book is linked onto, besides the one its folder gives it. Only systems the caller can see are listed.
+        /// The systems whose shelves this book is linked onto, besides the one its folder gives it, each with the `category` it stands under there (null for the book&apos;s own). Only systems the caller can see are listed.
         /// </summary>
-        /// <returns>A List&lt;global::GrimoireCli.Generated.Models.LinkedSystemRef&gt;</returns>
+        /// <returns>A List&lt;global::GrimoireCli.Generated.Models.BookSystemLinkRef&gt;</returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::GrimoireCli.Generated.Models.HTTPValidationError">When receiving a 422 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<List<global::GrimoireCli.Generated.Models.LinkedSystemRef>?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<List<global::GrimoireCli.Generated.Models.BookSystemLinkRef>?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<List<global::GrimoireCli.Generated.Models.LinkedSystemRef>> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<List<global::GrimoireCli.Generated.Models.BookSystemLinkRef>> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -67,24 +67,24 @@ namespace GrimoireCli.Generated.Api.Books.Item.Systems
             {
                 { "422", global::GrimoireCli.Generated.Models.HTTPValidationError.CreateFromDiscriminatorValue },
             };
-            var collectionResult = await RequestAdapter.SendCollectionAsync<global::GrimoireCli.Generated.Models.LinkedSystemRef>(requestInfo, global::GrimoireCli.Generated.Models.LinkedSystemRef.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            var collectionResult = await RequestAdapter.SendCollectionAsync<global::GrimoireCli.Generated.Models.BookSystemLinkRef>(requestInfo, global::GrimoireCli.Generated.Models.BookSystemLinkRef.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
             return collectionResult?.AsList();
         }
         /// <summary>
-        /// Links the book onto another system&apos;s shelf, like a symlink: one file and one row, listed in both places, with its category, tags and access level read from the book itself. Body: {system_id}. Linking twice is a no-op; the book&apos;s own system, a version of a book, and a system across the library/armory divide are refused with 400. GM or admin role required. Returns the book&apos;s links.
+        /// Links the book onto another system&apos;s shelf, like a symlink: one file and one row, listed in both places, with its tags and access level read from the book itself. Body: {system_id, category?}: `category` files it under another category on that shelf only (null for its own). Linking twice is a no-op; the book&apos;s own system, a version of a book, and a system across the library/armory divide are refused with 400. GM or admin role required. Returns the book&apos;s links.
         /// </summary>
-        /// <returns>A List&lt;global::GrimoireCli.Generated.Models.LinkedSystemRef&gt;</returns>
+        /// <returns>A List&lt;global::GrimoireCli.Generated.Models.BookSystemLinkRef&gt;</returns>
         /// <param name="body">Link a book onto another system&apos;s shelf.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::GrimoireCli.Generated.Models.HTTPValidationError">When receiving a 422 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<List<global::GrimoireCli.Generated.Models.LinkedSystemRef>?> PostAsync(global::GrimoireCli.Generated.Models.BookSystemLinkCreate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<List<global::GrimoireCli.Generated.Models.BookSystemLinkRef>?> PostAsync(global::GrimoireCli.Generated.Models.BookSystemLinkCreate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<List<global::GrimoireCli.Generated.Models.LinkedSystemRef>> PostAsync(global::GrimoireCli.Generated.Models.BookSystemLinkCreate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<List<global::GrimoireCli.Generated.Models.BookSystemLinkRef>> PostAsync(global::GrimoireCli.Generated.Models.BookSystemLinkCreate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -93,11 +93,11 @@ namespace GrimoireCli.Generated.Api.Books.Item.Systems
             {
                 { "422", global::GrimoireCli.Generated.Models.HTTPValidationError.CreateFromDiscriminatorValue },
             };
-            var collectionResult = await RequestAdapter.SendCollectionAsync<global::GrimoireCli.Generated.Models.LinkedSystemRef>(requestInfo, global::GrimoireCli.Generated.Models.LinkedSystemRef.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            var collectionResult = await RequestAdapter.SendCollectionAsync<global::GrimoireCli.Generated.Models.BookSystemLinkRef>(requestInfo, global::GrimoireCli.Generated.Models.BookSystemLinkRef.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
             return collectionResult?.AsList();
         }
         /// <summary>
-        /// The systems whose shelves this book is linked onto, besides the one its folder gives it. Only systems the caller can see are listed.
+        /// The systems whose shelves this book is linked onto, besides the one its folder gives it, each with the `category` it stands under there (null for the book&apos;s own). Only systems the caller can see are listed.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -116,7 +116,7 @@ namespace GrimoireCli.Generated.Api.Books.Item.Systems
             return requestInfo;
         }
         /// <summary>
-        /// Links the book onto another system&apos;s shelf, like a symlink: one file and one row, listed in both places, with its category, tags and access level read from the book itself. Body: {system_id}. Linking twice is a no-op; the book&apos;s own system, a version of a book, and a system across the library/armory divide are refused with 400. GM or admin role required. Returns the book&apos;s links.
+        /// Links the book onto another system&apos;s shelf, like a symlink: one file and one row, listed in both places, with its tags and access level read from the book itself. Body: {system_id, category?}: `category` files it under another category on that shelf only (null for its own). Linking twice is a no-op; the book&apos;s own system, a version of a book, and a system across the library/armory divide are refused with 400. GM or admin role required. Returns the book&apos;s links.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Link a book onto another system&apos;s shelf.</param>

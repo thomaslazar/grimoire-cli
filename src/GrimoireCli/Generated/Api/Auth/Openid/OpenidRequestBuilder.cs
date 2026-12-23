@@ -3,6 +3,8 @@
 using GrimoireCli.Generated.Api.Auth.Openid.ButtonIcon;
 using GrimoireCli.Generated.Api.Auth.Openid.Callback;
 using GrimoireCli.Generated.Api.Auth.Openid.Discover;
+using GrimoireCli.Generated.Api.Auth.Openid.ForgetLinks;
+using GrimoireCli.Generated.Api.Auth.Openid.KeepLinks;
 using GrimoireCli.Generated.Api.Auth.Openid.Login;
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
@@ -32,6 +34,16 @@ namespace GrimoireCli.Generated.Api.Auth.Openid
         public global::GrimoireCli.Generated.Api.Auth.Openid.Discover.DiscoverRequestBuilder Discover
         {
             get => new global::GrimoireCli.Generated.Api.Auth.Openid.Discover.DiscoverRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The forgetLinks property</summary>
+        public global::GrimoireCli.Generated.Api.Auth.Openid.ForgetLinks.ForgetLinksRequestBuilder ForgetLinks
+        {
+            get => new global::GrimoireCli.Generated.Api.Auth.Openid.ForgetLinks.ForgetLinksRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The keepLinks property</summary>
+        public global::GrimoireCli.Generated.Api.Auth.Openid.KeepLinks.KeepLinksRequestBuilder KeepLinks
+        {
+            get => new global::GrimoireCli.Generated.Api.Auth.Openid.KeepLinks.KeepLinksRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The login property</summary>
         public global::GrimoireCli.Generated.Api.Auth.Openid.Login.LoginRequestBuilder Login

@@ -50,7 +50,8 @@ public static class CampaignGuestsCommands
         var nicknameOption = new Option<string?>("--nickname") { Description = "Name shown for the guest (default Guest)" };
         var command = new Command("create", "Create a guest and their invite code") { idOption, nicknameOption };
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
-            [Owned, "403 when the server has guest access off. The guest is a member at once.", Code,
+            [Owned, "The owner must be gm or admin (403).",
+            "403 when the server has guest access off. The guest is a member at once.", Code,
             SessionOnly]);
         command.AddExamples("grimoire-cli campaigns guests create --id <campaign-id> --nickname \"Sam\"");
         command.AddResponseExample<Generated.Models.Backend__routers__campaigns___response_schemas__GuestOut>();
@@ -91,7 +92,7 @@ public static class CampaignGuestsCommands
         var command = new Command("remove", "Remove a guest and delete their account") { idOption, memberIdOption };
         command.AddHelpSection("Notes", HelpSectionPosition.Top,
             [Owned, "Deletes their availability, player notes and shares with them; pages",
-            "they wrote stay, without an author."]);
+            "they wrote stay, without an author. Their characters leave the campaign."]);
         command.AddExamples("grimoire-cli campaigns guests remove --id <campaign-id> --member-id <member-id>");
         command.SetAction(async (parseResult, cancellationToken) =>
         {
