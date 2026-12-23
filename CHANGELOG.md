@@ -3,6 +3,54 @@
 All notable changes to grimoire-cli are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## v0.8.3 — 2026-12-23
+
+Patch release targeting Grimoire 1.12.1. It wraps the new wiki history and
+trash routes and the per-shelf category on book links, and raises the
+supported floor to 1.12.1, so the range is now 1.12.1 only.
+
+### Highlights
+
+- **The floor rises to Grimoire 1.12.1.** `books links add --category` is a
+  field 1.12.0 silently ignores, linking the book under its own category with
+  a 200, so an older server would drop the flag without a word. Login now
+  warns on anything before 1.12.1.
+- **`campaigns wiki trash list|restore|delete` recovers deleted pages.** On
+  1.12.1 `campaigns wiki delete` no longer destroys a page: it moves it, with
+  its history and pins, to a trash kept for 30 days. `restore` brings it back
+  under its own id; `trash delete` is the irreversible step.
+- **`campaigns wiki history list|get|restore` walks a page's versions.**
+  Every save is kept (up to 200 per page), with saves by one user within 10
+  minutes merged into one. A restore is an ordinary save, so it can be undone
+  in turn.
+- **A linked book can stand under its own category on another shelf.**
+  `books links update --category` refiles it there without touching the
+  book's own category or file; `""` puts it back.
+- **New 1.12.1 behaviour is documented where it bites.** `campaigns wiki
+  update` takes `base_body` and answers 412 when the page changed since you
+  read it. `systems list --sort book_count` now ranks a container by the books
+  its nested systems hold. Adding people to a campaign or league needs the
+  owner to be gm or admin right now, and setting another member's availability
+  is owner-only.
+
+### Features
+
+- feat: add books links update and --category on add
+- feat: add campaigns wiki history and trash commands
+
+### Tests
+
+- test: cover the 1.12.1 routes in docs and the smoke test
+
+### Chores
+
+- chore: bump version to 0.8.3
+- chore: target grimoire 1.12.1
+
+### Docs
+
+- docs: surface grimoire 1.12.1 behaviour changes in help and notes
+
 ## v0.8.2 — 2026-12-04
 
 Patch release targeting Grimoire 1.12.0. It adds three commands that the new
